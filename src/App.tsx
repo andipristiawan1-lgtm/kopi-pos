@@ -45,6 +45,14 @@ export default function App() {
             </RequireAuth>
           }
         />
+         <Route
+          path="/kitchen"
+          element={
+            <RequireAuth>
+              <KitchenDisplay />
+            </RequireAuth>
+          }
+        />
 
         {/* ======================================================== */}
         {/* RUTE ADMIN (Dengan Sidebar Layout) */}
