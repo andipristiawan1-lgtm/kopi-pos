@@ -89,8 +89,8 @@ export default function AdminLayout() {
         {/* Logo Sidebar */}
         <div className="h-20 flex items-center px-6 border-b border-white/10">
           <Link to="/admin" className="text-xl font-bold text-white flex items-center gap-3 tracking-wide">
-            <span className="text-2xl">☕</span> 
-            <span>HOTEL POS</span>
+            <span className="text-2xl"></span> 
+            <span>Admin Panel</span>
           </Link>
         </div>
 
