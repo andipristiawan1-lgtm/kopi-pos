@@ -31,6 +31,9 @@ export default function PosDashboard() {
   const [addMenuOrderId, setAddMenuOrderId] = useState<number | null>(null);
   const [isNewOrderOpen, setIsNewOrderOpen] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
+  
+  // STATE BARU: Untuk menyimpan role user yang login
+  const [userRole, setUserRole] = useState<string | null>(null);
 
   const handleLogout = async () => {
     const apiUrl = import.meta.env.DEV
@@ -56,6 +59,20 @@ export default function PosDashboard() {
   useEffect(() => {
     fetchOrders();
     const interval = setInterval(fetchOrders, 10000);
+
+    // FETCH DATA USER UNTUK MENDAPATKAN ROLE
+    const apiUrlMe = import.meta.env.DEV
+      ? "http://127.0.0.1:8788/api/auth/me"
+      : "/api/auth/me";
+    fetch(apiUrlMe)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.user && data.user.role) {
+          setUserRole(data.user.role);
+        }
+      })
+      .catch(() => {});
+
     return () => clearInterval(interval);
   }, []);
 
@@ -115,12 +132,17 @@ export default function PosDashboard() {
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>{" "}
             Live Antrean
           </div>
-          <Link
-            to="/admin"
-            className="text-sm bg-coffee-50 text-coffee-700 px-4 py-1.5 rounded-full font-bold hover:bg-coffee-100 transition border border-coffee-200"
-          >
-            Admin
-          </Link>
+
+          {/* TOMBOL ADMIN (HANYA MUNCUL UNTUK OWNER) */}
+          {userRole === "owner" && (
+            <Link
+              to="/admin"
+              className="text-sm bg-coffee-50 text-coffee-700 px-4 py-1.5 rounded-full font-bold hover:bg-coffee-100 transition border border-coffee-200"
+            >
+              Admin
+            </Link>
+          )}
+
           <Link
             to="/pos/history"
             className="text-sm bg-blue-50 text-blue-600 px-4 py-1.5 rounded-full font-bold hover:bg-blue-100 transition border border-blue-200"
@@ -189,6 +211,7 @@ export default function PosDashboard() {
                   {order.order_type === "dine_in" && `Dine-in (Meja ${order.table_number})`}
                   {order.order_type === "take_away" && "Take-away"}
                   {order.order_type === "booking" && `Booking Meja ${order.table_number}`}
+                  {order.order_type === "hotel" && "Reservasi Kamar"}
                 </p>
                 <p className="text-gray-600 mb-2">
                   Oleh: {order.customer_name}
@@ -306,7 +329,7 @@ export default function PosDashboard() {
         />
       )}
 
-      {/* TOAST NOTIFICATION (INI YANG TADI KURANG) */}
+      {/* TOAST NOTIFICATION */}
       {toast && (
         <Toast
           message={toast.message}
