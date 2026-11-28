@@ -17,7 +17,7 @@ import Booking from "./pages/landing/Booking";
 import BookingSettings from "./pages/admin/BookingSettings";
 import UserManager from "./pages/admin/UserManager";
 import CategoryManager from "./pages/admin/CategoryManager";
-import Kitchen from "./pages/pos/KitchenDisplay";
+import KitchenDisplay from "./pages/pos/KitchenDisplay";
 
 export default function App() {
   return (
@@ -37,8 +37,14 @@ export default function App() {
         {/* Rute Kasir (POS) */}
         <Route path="/pos" element={<RequireAuth><PosDashboard /></RequireAuth>} />
         <Route path="/pos/history" element={<RequireAuth><OrderHistory /></RequireAuth>} />
-        <Route path="/kitchen" element={<RequireAuth><Kitchen /></RequireAuth>} />
-
+        <Route
+          path="/pos/kitchen-display"
+          element={
+            <RequireAuth>
+              <KitchenDisplay />
+            </RequireAuth>
+          }
+        />
 
         {/* ======================================================== */}
         {/* RUTE ADMIN (Dengan Sidebar Layout) */}
