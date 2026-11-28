@@ -62,9 +62,9 @@ export default function AdminLayout() {
 
   const menuItems = [
     { name: "Dashboard", path: "/admin", icon: Icons.Dashboard },
-    { name: "Manajemen Kamar", path: "/admin/menu", icon: Icons.Room },
-    { name: "Kategori Kamar", path: "/admin/categories", icon: Icons.Category },
-    { name: "Manajemen Aula", path: "/admin/tables", icon: Icons.Hall },
+    { name: "Manajemen Menu", path: "/admin/menu", icon: Icons.Room },
+    { name: "Kategori Menu", path: "/admin/categories", icon: Icons.Category },
+    { name: "Manajemen Meja", path: "/admin/tables", icon: Icons.Hall },
     { name: "Pengaturan Booking", path: "/admin/booking", icon: Icons.Clock },
     { name: "Manajemen Kasir", path: "/admin/users", icon: Icons.Users },
     { name: "Profil Hotel", path: "/admin/profile", icon: Icons.Settings },
