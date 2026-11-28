@@ -67,13 +67,13 @@ export default function AdminLayout() {
 
   const menuItems = [
     { name: "Dashboard", path: "/admin", icon: Icons.Dashboard },
-    { name: "Manajemen Kamar", path: "/admin/menu", icon: Icons.Room },
-    { name: "Kategori Kamar", path: "/admin/categories", icon: Icons.Category },
-    { name: "Manajemen Aula", path: "/admin/tables", icon: Icons.Hall },
+    { name: "Manajemen Menu", path: "/admin/menu", icon: Icons.Room },
+    { name: "Kategori Menu", path: "/admin/categories", icon: Icons.Category },
+    { name: "Manajemen Meja", path: "/admin/tables", icon: Icons.Hall },
     { name: "Pengaturan Booking", path: "/admin/booking", icon: Icons.Clock },
     { name: "Manajemen Kasir", path: "/admin/users", icon: Icons.Users },
     { name: "Manajemen Inventaris", path: "/admin/inventory", icon: Icons.Inventory },
-    { name: "Profil Hotel", path: "/admin/profile", icon: Icons.Settings },
+    { name: "Profil", path: "/admin/profile", icon: Icons.Settings },
   ];
 
   const handleLogout = async () => {
@@ -95,7 +95,7 @@ export default function AdminLayout() {
         {/* Logo Sidebar */}
         <div className="h-20 flex items-center px-6 border-b border-white/10">
           <Link to="/admin" className="text-xl font-bold text-white flex items-center gap-3 tracking-wide">
-            <span className="text-2xl">🏨</span> 
+            <span className="text-2xl"><Icons.Room /></span> 
             <span>Admin Panel</span>
           </Link>
         </div>
