@@ -18,6 +18,7 @@ import BookingSettings from "./pages/admin/BookingSettings";
 import UserManager from "./pages/admin/UserManager";
 import CategoryManager from "./pages/admin/CategoryManager";
 import KitchenDisplay from "./pages/pos/KitchenDisplay";
+import InventoryManager from "./pages/admin/InventoryManager";
 
 export default function App() {
   return (
@@ -71,6 +72,14 @@ export default function App() {
           {/* Halaman lainnya */}
           <Route path="menu" element={<MenuManager />} />
           <Route path="profile" element={<StoreProfile />} />
+           <Route
+          path="inventory"
+          element={
+            <RequireAuth>
+              <InventoryManager />
+            </RequireAuth>
+          }
+        />
           <Route path="tables" element={<TableManager />} />
           <Route path="booking" element={<BookingSettings />} />
           <Route path="users" element={<UserManager />} />
