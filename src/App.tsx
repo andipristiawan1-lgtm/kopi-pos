@@ -37,8 +37,8 @@ export default function App() {
         {/* Rute Kasir (POS) */}
         <Route path="/pos" element={<RequireAuth><PosDashboard /></RequireAuth>} />
         <Route path="/pos/history" element={<RequireAuth><OrderHistory /></RequireAuth>} />
-        <Route path="/pos/kitchen" element={<RequireAuth><Kitchen /></RequireAuth>} />
-        
+        <Route path="/kitchen" element={<RequireAuth><Kitchen /></RequireAuth>} />
+
 
         {/* ======================================================== */}
         {/* RUTE ADMIN (Dengan Sidebar Layout) */}
