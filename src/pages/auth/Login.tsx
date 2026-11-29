@@ -87,7 +87,7 @@ export default function Login() {
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105 transition-transform duration-1000"
         style={{
-          backgroundImage: `url('https://unsplash.com')`,
+          backgroundImage: `url('https://plus.unsplash.com/premium_photo-1677607237201-64668c2266ab?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D')`,
         }}
       />
       <div className="absolute inset-0 bg-gradient-to-br from-stone-950/90 via-stone-900/80 to-amber-950/85 backdrop-blur-[2px]" />
@@ -111,10 +111,10 @@ export default function Login() {
               />
             </div>
             <h1 className="text-2xl font-light tracking-wide text-stone-100">
-              Portal <span className="font-medium text-amber-400">Kasir</span>
+              Long <span className="font-medium text-amber-400">Chance</span>
             </h1>
             <p className="text-xs font-light tracking-wider text-stone-400 mt-1.5 uppercase">
-              Sistem Point of Sale Kafetaria
+              Eatery
             </p>
           </div>
 
