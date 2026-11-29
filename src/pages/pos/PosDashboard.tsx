@@ -31,6 +31,7 @@ export default function PosDashboard() {
   const [addMenuOrderId, setAddMenuOrderId] = useState<number | null>(null);
   const [isNewOrderOpen, setIsNewOrderOpen] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
+  const [storeProfile, setStoreProfile] = useState<{ name: string; address: string; phone: string } | null>(null);
   
   // STATE BARU: Untuk menyimpan role user yang login
   const [userRole, setUserRole] = useState<string | null>(null);
@@ -72,6 +73,23 @@ export default function PosDashboard() {
         }
       })
       .catch(() => {});
+
+        // Ambil data profil toko dari settings
+  const apiUrlSettings = import.meta.env.DEV
+    ? "http://127.0.0.1:8788/api/settings"
+    : "/api/settings";
+  fetch(apiUrlSettings)
+    .then((res) => res.json())
+    .then((data) => {
+      if (data.data) {
+        setStoreProfile({
+          name: data.data.store_name || "HOTEL BELITANG",
+          address: data.data.address || "Jl. Raya Belitang No. 123",
+          phone: data.data.wa_admin || "0812-3456-7890",
+        });
+      }
+    })
+    .catch(() => {});
 
     return () => clearInterval(interval);
   }, []);
@@ -308,11 +326,12 @@ export default function PosDashboard() {
 
       {/* MODAL & TOAST */}
       {selectedOrder && (
-        <PrintStruk
-          order={selectedOrder}
-          onClose={() => setSelectedOrder(null)}
-        />
-      )}
+  <PrintStruk
+    order={selectedOrder}
+    store={storeProfile || undefined}  {/* <-- TAMBAHKAN INI */}
+    onClose={() => setSelectedOrder(null)}
+  />
+)}
 
       {addMenuOrderId && (
         <AddOrderModal
