@@ -325,10 +325,10 @@ export default function PosDashboard() {
       )}
 
       {/* MODAL & TOAST */}
-      {selectedOrder && (
+    {selectedOrder && (
   <PrintStruk
     order={selectedOrder}
-    store={storeProfile || undefined}  {/* <-- TAMBAHKAN INI */}
+    store={storeProfile || undefined}  {/* <-- TAMBAHKAN BARIS INI */}
     onClose={() => setSelectedOrder(null)}
   />
 )}
