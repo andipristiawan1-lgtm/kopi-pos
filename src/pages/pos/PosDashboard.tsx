@@ -35,8 +35,6 @@ export default function PosDashboard() {
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
   const [storeProfile, setStoreProfile] = useState<{ name: string; address: string; phone: string } | null>(null);
 
-  const [userRole, setUserRole] = useState<string | null>(null);
-
   const fetchOrders = () => {
     fetch(API("/api/orders/list"))
       .then((res) => res.json())
@@ -51,18 +49,13 @@ export default function PosDashboard() {
     fetchOrders();
     const interval = setInterval(fetchOrders, 10000);
 
-    // Ambil role user + simpan ke localStorage agar AdminLayout ikut kebaca
     fetch(API("/api/auth/me"))
       .then((res) => res.json())
-      .then((data) => {
-        if (data.user && data.user.role) {
-          setUserRole(data.user.role);
-          localStorage.setItem("user", JSON.stringify(data.user));
-        }
+      .then(() => {
+        // role sudah di-handle AdminLayout; tidak perlu state di sini
       })
       .catch(() => {});
 
-    // Profil toko dari settings
     fetch(API("/api/settings"))
       .then((res) => res.json())
       .then((data) => {
@@ -110,15 +103,10 @@ export default function PosDashboard() {
 
   return (
     <div>
-      {/* HEADER RINGKAS — navigasi sudah ditangani sidebar admin */}
+      {/* HEADER */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div>
           <h1 className="text-3xl font-bold text-coffee-900">Dashboard Kasir (POS)</h1>
-          {userRole && (
-            <p className="text-sm text-gray-500 mt-1">
-              Login sebagai <span className="font-bold capitalize">{userRole}</span>
-            </p>
-          )}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <button
@@ -311,4 +299,3 @@ export default function PosDashboard() {
     </div>
   );
 }
-

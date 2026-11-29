@@ -35,7 +35,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/booking" element={<Booking />} />
 
-        {/* RUTE ADMIN (Dengan Sidebar Layout) */}
+        {/* Rute Admin (dengan Sidebar Layout) */}
         <Route path="/admin" element={<RequireAuth><AdminLayout /></RequireAuth>}>
           <Route index element={<AdminDashboard />} />
           <Route path="menu" element={<MenuManager />} />
@@ -46,13 +46,13 @@ export default function App() {
           <Route path="users" element={<UserManager />} />
           <Route path="categories" element={<CategoryManager />} />
 
-          {/* POS / Kasir — hidup di dalam layout admin */}
+          {/* POS / Kasir */}
           <Route path="pos" element={<PosDashboard />} />
           <Route path="riwayat" element={<OrderHistory />} />
           <Route path="dapur" element={<KitchenDisplay />} />
         </Route>
 
-        {/* Redirect path lama → path baru (biar link/bookmark lama nggak mati) */}
+        {/* Redirect path lama ke path baru */}
         <Route path="/pos" element={<Navigate to="/admin/pos" replace />} />
         <Route path="/pos/history" element={<Navigate to="/admin/riwayat" replace />} />
         <Route path="/kitchen" element={<Navigate to="/admin/dapur" replace />} />
@@ -61,4 +61,3 @@ export default function App() {
     </BrowserRouter>
   );
 }
-```
