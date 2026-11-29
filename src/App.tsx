@@ -1,6 +1,7 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import PublicLayout from "./components/layouts/PublicLayout";
-import AdminLayout from "./components/layouts/AdminLayout"; // <-- Import Layout Baru
+import AdminLayout from "./components/layouts/AdminLayout";
 import Home from "./pages/landing/Home";
 import Menu from "./pages/landing/Menu";
 import Order from "./pages/landing/Order";
@@ -31,61 +32,34 @@ export default function App() {
           <Route path="/order" element={<Order />} />
           <Route path="/order/success/:orderNumber" element={<OrderSuccess />} />
         </Route>
-        
-        <Route path="/booking" element={<Booking />} />
+
         <Route path="/login" element={<Login />} />
+        <Route path="/booking" element={<Booking />} />
 
-        {/* Rute Kasir (POS) */}
-        <Route path="/pos" element={<RequireAuth><PosDashboard /></RequireAuth>} />
-        <Route path="/pos/history" element={<RequireAuth><OrderHistory /></RequireAuth>} />
-        <Route
-          path="/pos/kitchen-display"
-          element={
-            <RequireAuth>
-              <KitchenDisplay />
-            </RequireAuth>
-          }
-        />
-         <Route
-          path="/kitchen"
-          element={
-            <RequireAuth>
-              <KitchenDisplay />
-            </RequireAuth>
-          }
-        />
-
-        {/* ======================================================== */}
         {/* RUTE ADMIN (Dengan Sidebar Layout) */}
-        {/* ======================================================== */}
-        <Route 
-          path="/admin" 
-          element={
-            <RequireAuth>
-              <AdminLayout /> {/* <-- Semua halaman di bawah ini akan punya Sidebar */}
-            </RequireAuth>
-          }
-        >
-          {/* Ini adalah halaman default saat buka /admin */}
+        <Route path="/admin" element={<RequireAuth><AdminLayout /></RequireAuth>}>
           <Route index element={<AdminDashboard />} />
-          
-          {/* Halaman lainnya */}
           <Route path="menu" element={<MenuManager />} />
           <Route path="profile" element={<StoreProfile />} />
-           <Route
-          path="inventory"
-          element={
-            <RequireAuth>
-              <InventoryManager />
-            </RequireAuth>
-          }
-        />
+          <Route path="inventory" element={<InventoryManager />} />
           <Route path="tables" element={<TableManager />} />
           <Route path="booking" element={<BookingSettings />} />
           <Route path="users" element={<UserManager />} />
           <Route path="categories" element={<CategoryManager />} />
+
+          {/* POS / Kasir — hidup di dalam layout admin */}
+          <Route path="pos" element={<PosDashboard />} />
+          <Route path="riwayat" element={<OrderHistory />} />
+          <Route path="dapur" element={<KitchenDisplay />} />
         </Route>
+
+        {/* Redirect path lama → path baru (biar link/bookmark lama nggak mati) */}
+        <Route path="/pos" element={<Navigate to="/admin/pos" replace />} />
+        <Route path="/pos/history" element={<Navigate to="/admin/riwayat" replace />} />
+        <Route path="/kitchen" element={<Navigate to="/admin/dapur" replace />} />
+        <Route path="/pos/kitchen-display" element={<Navigate to="/admin/dapur" replace />} />
       </Routes>
     </BrowserRouter>
   );
 }
+```

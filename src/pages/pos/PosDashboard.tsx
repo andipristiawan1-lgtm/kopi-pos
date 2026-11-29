@@ -1,9 +1,9 @@
+```tsx
 import { useState, useEffect } from "react";
 import PrintStruk from "./PrintStruk";
 import AddOrderModal from "./AddOrderModal";
 import NewOrderModal from "./NewOrderModal";
 import Toast from "../../components/ui/Toast";
-import { Link } from "react-router-dom";
 
 type Order = {
   id: number;
@@ -24,6 +24,9 @@ type Order = {
   }[];
 };
 
+const API = (path: string) =>
+  import.meta.env.DEV ? `http://127.0.0.1:8788${path}` : path;
+
 export default function PosDashboard() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -32,23 +35,11 @@ export default function PosDashboard() {
   const [isNewOrderOpen, setIsNewOrderOpen] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
   const [storeProfile, setStoreProfile] = useState<{ name: string; address: string; phone: string } | null>(null);
-  
-  // STATE BARU: Untuk menyimpan role user yang login
+
   const [userRole, setUserRole] = useState<string | null>(null);
 
-  const handleLogout = async () => {
-    const apiUrl = import.meta.env.DEV
-      ? "http://127.0.0.1:8788/api/auth/logout"
-      : "/api/auth/logout";
-    await fetch(apiUrl, { method: "POST" });
-    window.location.href = "/login";
-  };
-
   const fetchOrders = () => {
-    const apiUrl = import.meta.env.DEV
-      ? "http://127.0.0.1:8788/api/orders/list"
-      : "/api/orders/list";
-    fetch(apiUrl)
+    fetch(API("/api/orders/list"))
       .then((res) => res.json())
       .then((data) => {
         if (data.data) setOrders(data.data);
@@ -61,46 +52,37 @@ export default function PosDashboard() {
     fetchOrders();
     const interval = setInterval(fetchOrders, 10000);
 
-    // FETCH DATA USER UNTUK MENDAPATKAN ROLE
-    const apiUrlMe = import.meta.env.DEV
-      ? "http://127.0.0.1:8788/api/auth/me"
-      : "/api/auth/me";
-    fetch(apiUrlMe)
+    // Ambil role user + simpan ke localStorage agar AdminLayout ikut kebaca
+    fetch(API("/api/auth/me"))
       .then((res) => res.json())
       .then((data) => {
         if (data.user && data.user.role) {
           setUserRole(data.user.role);
+          localStorage.setItem("user", JSON.stringify(data.user));
         }
       })
       .catch(() => {});
 
-        // Ambil data profil toko dari settings
-  const apiUrlSettings = import.meta.env.DEV
-    ? "http://127.0.0.1:8788/api/settings"
-    : "/api/settings";
-  fetch(apiUrlSettings)
-    .then((res) => res.json())
-    .then((data) => {
-      if (data.data) {
-        setStoreProfile({
-          name: data.data.store_name || "HOTEL BELITANG",
-          address: data.data.address || "Jl. Raya Belitang No. 123",
-          phone: data.data.wa_admin || "0812-3456-7890",
-        });
-      }
-    })
-    .catch(() => {});
+    // Profil toko dari settings
+    fetch(API("/api/settings"))
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.data) {
+          setStoreProfile({
+            name: data.data.store_name || "HOTEL BELITANG",
+            address: data.data.address || "Jl. Raya Belitang No. 123",
+            phone: data.data.wa_admin || "0812-3456-7890",
+          });
+        }
+      })
+      .catch(() => {});
 
     return () => clearInterval(interval);
   }, []);
 
   const updateStatus = async (id: number, status: string) => {
-    const apiUrl = import.meta.env.DEV
-      ? `http://127.0.0.1:8788/api/orders/${id}/status`
-      : `/api/orders/${id}/status`;
-
     try {
-      const res = await fetch(apiUrl, {
+      const res = await fetch(API(`/api/orders/${id}/status`), {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),
@@ -115,29 +97,30 @@ export default function PosDashboard() {
 
       fetchOrders();
       setToast({ message: "Status berhasil diperbarui.", type: "success" });
-
-    } catch (err) {
+    } catch {
       setToast({ message: "Terjadi kesalahan jaringan.", type: "error" });
     }
   };
 
   const markAsPaid = async (id: number) => {
-    const apiUrl = import.meta.env.DEV
-      ? `http://127.0.0.1:8788/api/orders/${id}/pay`
-      : `/api/orders/${id}/pay`;
-    await fetch(apiUrl, { method: "PATCH" });
+    await fetch(API(`/api/orders/${id}/pay`), { method: "PATCH" });
     fetchOrders();
   };
 
   if (loading) return <div className="p-10 text-center">Memuat antrean...</div>;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      {/* HEADER */}
+    <div>
+      {/* HEADER RINGKAS — navigasi sudah ditangani sidebar admin */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-        <h1 className="text-3xl font-bold text-coffee-900">
-          Dashboard Kasir (POS)
-        </h1>
+        <div>
+          <h1 className="text-3xl font-bold text-coffee-900">Dashboard Kasir (POS)</h1>
+          {userRole && (
+            <p className="text-sm text-gray-500 mt-1">
+              Login sebagai <span className="font-bold capitalize">{userRole}</span>
+            </p>
+          )}
+        </div>
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
@@ -150,35 +133,6 @@ export default function PosDashboard() {
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>{" "}
             Live Antrean
           </div>
-
-          {/* TOMBOL ADMIN (HANYA MUNCUL UNTUK OWNER) */}
-          {userRole === "owner" && (
-            <Link
-              to="/admin"
-              className="text-sm bg-coffee-50 text-coffee-700 px-4 py-1.5 rounded-full font-bold hover:bg-coffee-100 transition border border-coffee-200"
-            >
-              Admin
-            </Link>
-          )}
-
-          <Link
-            to="/pos/history"
-            className="text-sm bg-blue-50 text-blue-600 px-4 py-1.5 rounded-full font-bold hover:bg-blue-100 transition border border-blue-200"
-          >
-            Riwayat
-          </Link>
-          <Link
-            to="/kitchen"
-            className="text-sm bg-amber-50 text-amber-700 px-4 py-1.5 rounded-full font-bold hover:bg-amber-100 transition border border-amber-200"
-          >
-            Dapur
-          </Link>
-          <button
-            onClick={handleLogout}
-            className="text-sm bg-red-50 text-red-600 px-4 py-1.5 rounded-full font-bold hover:bg-red-100 transition border border-red-200"
-          >
-            Logout
-          </button>
         </div>
       </div>
 
@@ -193,7 +147,7 @@ export default function PosDashboard() {
             <div
               key={order.id}
               className={`bg-white rounded-xl shadow-md border-t-4 p-5 flex flex-col ${
-                order.status === "pending" ? "border-red-500" : 
+                order.status === "pending" ? "border-red-500" :
                 order.status === "preparing" ? "border-yellow-500" :
                 order.status === "ready" ? "border-blue-500" : "border-green-500"
               }`}
@@ -215,7 +169,7 @@ export default function PosDashboard() {
                 </div>
                 <span
                   className={`text-xs font-bold px-2 py-1 rounded uppercase ${
-                    order.status === "pending" ? "bg-red-100 text-red-700" : 
+                    order.status === "pending" ? "bg-red-100 text-red-700" :
                     order.status === "preparing" ? "bg-yellow-100 text-yellow-700" :
                     order.status === "ready" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"
                   }`}
@@ -270,7 +224,7 @@ export default function PosDashboard() {
                     {order.is_paid ? "✓ Lunas" : "Belum Bayar"}
                   </span>
                 </div>
-                
+
                 <div className="flex gap-2 w-full mt-1">
                   <button
                     onClick={() => setAddMenuOrderId(order.id)}
@@ -325,13 +279,13 @@ export default function PosDashboard() {
       )}
 
       {/* MODAL & TOAST */}
-    {selectedOrder && (
-  <PrintStruk
-    order={selectedOrder}
-    store={storeProfile || undefined}  
-    onClose={() => setSelectedOrder(null)}
-  />
-)}
+      {selectedOrder && (
+        <PrintStruk
+          order={selectedOrder}
+          store={storeProfile || undefined}
+          onClose={() => setSelectedOrder(null)}
+        />
+      )}
 
       {addMenuOrderId && (
         <AddOrderModal
@@ -348,7 +302,6 @@ export default function PosDashboard() {
         />
       )}
 
-      {/* TOAST NOTIFICATION */}
       {toast && (
         <Toast
           message={toast.message}
@@ -359,3 +312,4 @@ export default function PosDashboard() {
     </div>
   );
 }
+
