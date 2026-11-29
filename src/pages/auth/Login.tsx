@@ -113,7 +113,7 @@ export default function Login() {
             <h1 className="text-2xl font-light tracking-wide text-stone-100">
               Long <span className="font-medium text-amber-400">Chance</span>
             </h1>
-            <p className="text-xs font-light tracking-wider text-stone-400 mt-1.5 uppercase">
+            <p className="text-xs font-light tracking-wider text-stone-400 mt-1.5 ">
               Eatery
             </p>
           </div>
@@ -212,7 +212,7 @@ export default function Login() {
           {/* Footer Kecil */}
           <div className="mt-8 pt-5 border-t border-stone-800/80 text-center">
             <p className="text-[11px] font-light text-stone-500">
-              Pastikan shift kasir Anda sudah terjadwal sebelum masuk.
+              Bismillahirromanirohiim.
             </p>
           </div>
         </div>
