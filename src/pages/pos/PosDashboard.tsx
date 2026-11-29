@@ -1,4 +1,3 @@
-```tsx
 import { useState, useEffect } from "react";
 import PrintStruk from "./PrintStruk";
 import AddOrderModal from "./AddOrderModal";
