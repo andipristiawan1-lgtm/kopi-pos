@@ -328,7 +328,7 @@ export default function PosDashboard() {
     {selectedOrder && (
   <PrintStruk
     order={selectedOrder}
-    store={storeProfile || undefined}  {/* <-- TAMBAHKAN BARIS INI */}
+    store={storeProfile || undefined}  
     onClose={() => setSelectedOrder(null)}
   />
 )}
