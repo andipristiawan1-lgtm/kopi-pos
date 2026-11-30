@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 // Kumpulan Ikon SVG Modern (Line style)
 const Icons = {
@@ -49,6 +49,16 @@ const Icons = {
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
     </svg>
   ),
+  History: () => (
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+  ),
+  Kitchen: () => (
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+    </svg>
+  ),
   Website: () => (
     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
@@ -64,16 +74,39 @@ const Icons = {
 export default function AdminLayout() {
   const location = useLocation();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [userRole, setUserRole] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
+  useEffect(() => {
+    const apiUrlMe = import.meta.env.DEV
+      ? "http://127.0.0.1:8788/api/auth/me"
+      : "/api/auth/me";
+    fetch(apiUrlMe)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.user && data.user.role) {
+          setUserRole(data.user.role);
+        }
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, []);
+
+  // DAFTAR MENU DENGAN PEMBATASAN ROLE
   const menuItems = [
-    { name: "Dashboard", path: "/admin", icon: Icons.Dashboard },
-    { name: "Manajemen Menu", path: "/admin/menu", icon: Icons.Room },
-    { name: "Kategori Menu", path: "/admin/categories", icon: Icons.Category },
-    { name: "Manajemen Meja", path: "/admin/tables", icon: Icons.Hall },
-    { name: "Pengaturan Booking", path: "/admin/booking", icon: Icons.Clock },
-    { name: "Manajemen Kasir", path: "/admin/users", icon: Icons.Users },
-    { name: "Manajemen Inventaris", path: "/admin/inventory", icon: Icons.Inventory },
-    { name: "Profil", path: "/admin/profile", icon: Icons.Settings },
+    { name: "Dashboard", path: "/admin", icon: Icons.Dashboard, roles: ["owner"] },
+    { name: "Manajemen Kamar", path: "/admin/menu", icon: Icons.Room, roles: ["owner"] },
+    { name: "Kategori Kamar", path: "/admin/categories", icon: Icons.Category, roles: ["owner"] },
+    { name: "Manajemen Aula", path: "/admin/tables", icon: Icons.Hall, roles: ["owner"] },
+    { name: "Pengaturan Booking", path: "/admin/booking", icon: Icons.Clock, roles: ["owner"] },
+    { name: "Manajemen Kasir", path: "/admin/users", icon: Icons.Users, roles: ["owner"] },
+    { name: "Manajemen Inventaris", path: "/admin/inventory", icon: Icons.Inventory, roles: ["owner"] },
+    { name: "Profil Hotel", path: "/admin/profile", icon: Icons.Settings, roles: ["owner"] },
+    
+    // MENU KHUSUS KASIR (Dan Owner juga bisa lihat)
+    { name: "Kasir (POS)", path: "/admin/pos", icon: Icons.POS, roles: ["owner", "cashier"] },
+    { name: "Riwayat Pesanan", path: "/admin/riwayat", icon: Icons.History, roles: ["owner", "cashier"] },
+    { name: "Dapur", path: "/admin/dapur", icon: Icons.Kitchen, roles: ["owner", "cashier"] },
   ];
 
   const handleLogout = async () => {
@@ -84,6 +117,10 @@ export default function AdminLayout() {
     window.location.href = "/login";
   };
 
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center">Memuat...</div>;
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 flex">
       {/* SIDEBAR */}
@@ -92,46 +129,39 @@ export default function AdminLayout() {
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         } md:relative md:translate-x-0 flex flex-col shadow-2xl`}
       >
-        {/* Logo Sidebar */}
         <div className="h-20 flex items-center px-6 border-b border-white/10">
           <Link to="/admin" className="text-xl font-bold text-white flex items-center gap-3 tracking-wide">
-            <span className="text-2xl"><Icons.Room /></span> 
+            <span className="text-2xl">🏨</span> 
             <span>Admin Panel</span>
           </Link>
         </div>
 
-        {/* Menu Navigasi */}
         <nav className="flex-1 overflow-y-auto py-6 px-3 space-y-1">
           <p className="px-3 text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Main Menu</p>
-          {menuItems.map((item) => {
-            const isActive = location.pathname === item.path;
-            const IconComponent = item.icon;
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                onClick={() => setIsSidebarOpen(false)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
-                  isActive
-                    ? "bg-[#8b5e3c] text-white shadow-md"
-                    : "text-gray-300 hover:bg-white/5 hover:text-white"
-                }`}
-              >
-                <IconComponent />
-                {item.name}
-              </Link>
-            );
-          })}
+          {menuItems
+            .filter((item) => userRole && item.roles.includes(userRole))
+            .map((item) => {
+              const isActive = location.pathname === item.path;
+              const IconComponent = item.icon;
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  onClick={() => setIsSidebarOpen(false)}
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+                    isActive
+                      ? "bg-[#8b5e3c] text-white shadow-md"
+                      : "text-gray-300 hover:bg-white/5 hover:text-white"
+                  }`}
+                >
+                  <IconComponent />
+                  {item.name}
+                </Link>
+              );
+            })}
         </nav>
 
-        {/* Tombol Bawah */}
         <div className="p-4 border-t border-white/10 space-y-1">
-          <Link
-            to="/pos"
-            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition"
-          >
-            <Icons.POS /> Buka Kasir (POS)
-          </Link>
           <Link
             to="/"
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition"
@@ -147,7 +177,7 @@ export default function AdminLayout() {
         </div>
       </aside>
 
-      {/* OVERLAY (Untuk Mobile) */}
+      {/* OVERLAY (Mobile) */}
       {isSidebarOpen && (
         <div
           className="fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-sm"
@@ -155,22 +185,17 @@ export default function AdminLayout() {
         />
       )}
 
-      {/* MAIN CONTENT AREA */}
+      {/* MAIN CONTENT */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Header Mobile */}
         <header className="md:hidden bg-white h-16 flex items-center justify-between px-4 border-b border-gray-200 sticky top-0 z-30">
           <span className="font-bold text-gray-800">Admin Panel</span>
-          <button
-            onClick={() => setIsSidebarOpen(true)}
-            className="text-gray-600 focus:outline-none"
-          >
+          <button onClick={() => setIsSidebarOpen(true)} className="text-gray-600 focus:outline-none">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
         </header>
 
-        {/* Halaman Konten */}
         <main className="flex-1 overflow-y-auto p-4 md:p-8">
           <div className="max-w-6xl mx-auto">
             <Outlet />

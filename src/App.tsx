@@ -8,6 +8,7 @@ import OrderSuccess from "./pages/landing/OrderSuccess";
 import PosDashboard from "./pages/pos/PosDashboard";
 import Login from "./pages/auth/Login";
 import RequireAuth from "./components/RequireAuth";
+import RequireOwner from "./components/RequireOwner"; // <-- Import baru
 import MenuManager from "./pages/admin/MenuManager";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import StoreProfile from "./pages/admin/StoreProfile";
@@ -37,16 +38,17 @@ export default function App() {
 
         {/* Rute Admin (dengan Sidebar Layout) */}
         <Route path="/admin" element={<RequireAuth><AdminLayout /></RequireAuth>}>
-          <Route index element={<AdminDashboard />} />
-          <Route path="menu" element={<MenuManager />} />
-          <Route path="profile" element={<StoreProfile />} />
-          <Route path="inventory" element={<InventoryManager />} />
-          <Route path="tables" element={<TableManager />} />
-          <Route path="booking" element={<BookingSettings />} />
-          <Route path="users" element={<UserManager />} />
-          <Route path="categories" element={<CategoryManager />} />
+          {/* Rute Khusus Owner */}
+          <Route index element={<RequireOwner><AdminDashboard /></RequireOwner>} />
+          <Route path="menu" element={<RequireOwner><MenuManager /></RequireOwner>} />
+          <Route path="profile" element={<RequireOwner><StoreProfile /></RequireOwner>} />
+          <Route path="inventory" element={<RequireOwner><InventoryManager /></RequireOwner>} />
+          <Route path="tables" element={<RequireOwner><TableManager /></RequireOwner>} />
+          <Route path="booking" element={<RequireOwner><BookingSettings /></RequireOwner>} />
+          <Route path="users" element={<RequireOwner><UserManager /></RequireOwner>} />
+          <Route path="categories" element={<RequireOwner><CategoryManager /></RequireOwner>} />
 
-          {/* POS / Kasir */}
+          {/* Rute Kasir (Owner & Cashier bisa akses) */}
           <Route path="pos" element={<PosDashboard />} />
           <Route path="riwayat" element={<OrderHistory />} />
           <Route path="dapur" element={<KitchenDisplay />} />
