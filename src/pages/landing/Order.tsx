@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 
-type MenuItem = { id: number; name: string; price: number; category: string };
+type MenuItem = { id: number; name: string; price: number; category: string; imageUrl?: string | null };
 type CartItem = MenuItem & { quantity: number };
 
 export default function Order() {
@@ -126,20 +126,34 @@ export default function Order() {
           {menu.map((item) => (
             <div
               key={item.id}
-              className="bg-white p-4 rounded-xl shadow-sm border border-coffee-100 flex justify-between items-center"
+              className="bg-white rounded-xl shadow-sm border border-coffee-100 overflow-hidden flex flex-col group"
             >
-              <div>
-                <h3 className="font-bold text-coffee-900">{item.name}</h3>
-                <p className="text-coffee-500 text-sm">
+              <div className="h-36 w-full bg-coffee-50 overflow-hidden relative">
+                {item.imageUrl || settings?.menu_fallback_image_url ? (
+                  <img
+                    src={item.imageUrl || settings?.menu_fallback_image_url}
+                    alt={item.name}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                    onError={(e) => { e.currentTarget.style.display = "none"; }}
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-4xl">🍽️</div>
+                )}
+                <span className="absolute bottom-2 right-2 bg-white/90 backdrop-blur text-coffee-800 text-xs font-bold px-2.5 py-1 rounded-full shadow">
                   Rp {item.price.toLocaleString("id-ID")}
-                </p>
+                </span>
               </div>
-              <button
-                onClick={() => addToCart(item)}
-                className="bg-coffee-100 text-coffee-700 w-10 h-10 rounded-full font-bold hover:bg-coffee-500 hover:text-white transition"
-              >
-                +
-              </button>
+              <div className="p-3 flex justify-between items-center gap-2">
+                <h3 className="font-bold text-coffee-900 text-sm leading-snug">{item.name}</h3>
+                <button
+                  onClick={() => addToCart(item)}
+                  className="bg-coffee-100 text-coffee-700 w-9 h-9 shrink-0 rounded-full font-bold text-lg hover:bg-coffee-500 hover:text-white transition"
+                  aria-label={`Tambah ${item.name}`}
+                >
+                  +
+                </button>
+              </div>
             </div>
           ))}
         </div>
