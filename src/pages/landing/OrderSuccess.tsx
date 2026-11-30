@@ -146,8 +146,8 @@ export default function OrderSuccess() {
               ></path>
             </svg>
           </div>
-          <h1 className="text-2xl font-bold mb-1">Pesanan Berhasil!</h1>
-          <p className="text-coffee-100/90 text-sm">
+          <h1 className="text-2xl font-bold mb-1 drop-shadow-sm">Pesanan Berhasil!</h1>
+          <p className="text-white text-sm font-medium tracking-wide">
             Terima kasih, pesanan Anda telah kami terima.
           </p>
         </div>
