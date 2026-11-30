@@ -130,26 +130,31 @@ export default function OrderSuccess() {
     <div className="min-h-[80vh] flex flex-col items-center justify-center p-4 py-12 bg-coffee-50">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden ring-1 ring-coffee-100">
         {/* Header Status */}
-        <div className="bg-gradient-to-br from-coffee-600 via-coffee-700 to-coffee-900 p-6 text-center text-white">
-          <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
-            <svg
-              className="w-8 h-8 text-coffee-700"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="3"
-                d="M5 13l4 4L19 7"
-              ></path>
-            </svg>
+        <div className="bg-coffee-900 p-6 text-center text-white relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-coffee-800/40 via-transparent to-transparent" />
+          <div className="relative">
+            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+              <svg
+                className="w-8 h-8 text-coffee-800"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="3"
+                  d="M5 13l4 4L19 7"
+                ></path>
+              </svg>
+            </div>
+            <h1 className="text-2xl font-extrabold mb-1 text-white drop-shadow">
+              Pesanan Berhasil!
+            </h1>
+            <p className="text-coffee-50 text-sm font-semibold tracking-wide">
+              Terima kasih, pesanan Anda telah kami terima.
+            </p>
           </div>
-          <h1 className="text-2xl font-bold mb-1 drop-shadow-sm">Pesanan Berhasil!</h1>
-          <p className="text-white text-sm font-medium tracking-wide">
-            Terima kasih, pesanan Anda telah kami terima.
-          </p>
         </div>
 
         <div className="p-6">
