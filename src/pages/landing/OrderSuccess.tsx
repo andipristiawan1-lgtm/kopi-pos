@@ -131,27 +131,33 @@ export default function OrderSuccess() {
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden ring-1 ring-coffee-100">
         {/* Header Status */}
         <div className="bg-coffee-900 p-6 text-center text-white relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-coffee-800/40 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-br from-coffee-700/60 via-coffee-800/30 to-transparent" />
           <div className="relative">
-            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg overflow-hidden">
+              {settings?.logo_url ? (
+                <img
+                  src={settings.logo_url}
+                  alt={settings.store_name || "Logo"}
+                  className="w-full h-full object-cover"
+                  onError={(e) => { e.currentTarget.style.display = "none"; }}
+                />
+              ) : null}
               <svg
-                className="w-8 h-8 text-coffee-800"
+                className={`w-9 h-9 ${settings?.logo_url ? "hidden" : ""}`}
                 fill="none"
-                stroke="currentColor"
+                stroke="#4e342e"
+                strokeWidth={3}
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 viewBox="0 0 24 24"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="3"
-                  d="M5 13l4 4L19 7"
-                ></path>
+                <path d="M5 13l4 4L19 7" />
               </svg>
             </div>
             <h1 className="text-2xl font-extrabold mb-1 text-white drop-shadow">
               Pesanan Berhasil!
             </h1>
-            <p className="text-coffee-50 text-sm font-semibold tracking-wide">
+            <p className="text-coffee-100 text-sm font-semibold tracking-wide">
               Terima kasih, pesanan Anda telah kami terima.
             </p>
           </div>
