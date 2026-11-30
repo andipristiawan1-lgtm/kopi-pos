@@ -34,6 +34,7 @@ export default function NewOrderModal({
   const [tableNumber, setTableNumber] = useState("");
   const [customerName, setCustomerName] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cash");
+  const [qrisUrl, setQrisUrl] = useState("");
   const [payNow, setPayNow] = useState(true);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -54,6 +55,7 @@ export default function NewOrderModal({
         if (settingsRes.ok) {
           const settingsData = await settingsRes.json();
           setFallbackImage(settingsData.data?.menu_fallback_image_url || "");
+          setQrisUrl(settingsData.data?.qris_url || "");
         }
       })
       .catch(() => setError("Gagal memuat data POS."))
@@ -224,11 +226,29 @@ export default function NewOrderModal({
 
               <input value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Nama pelanggan (opsional)" className="w-full h-11 px-3 rounded-lg border border-slate-200 text-sm" />
 
-              <div className="grid grid-cols-3 gap-2">
-                {["cash", "transfer", "ewallet"].map((method) => (
-                  <button key={method} type="button" onClick={() => setPaymentMethod(method)} className={`h-9 rounded-lg text-xs font-bold capitalize ${paymentMethod === method ? "bg-blue-50 text-blue-700 border border-blue-200" : "bg-slate-100 text-slate-600"}`}>{method === "ewallet" ? "E-Wallet" : method}</button>
+              <div className="grid grid-cols-4 gap-2">
+                {[
+                  { id: "cash", label: "Cash" },
+                  { id: "transfer", label: "Transfer" },
+                  { id: "ewallet", label: "E-Wallet" },
+                  { id: "qris", label: "QRIS" },
+                ].map((method) => (
+                  <button key={method.id} type="button" onClick={() => setPaymentMethod(method.id)} className={`h-9 rounded-lg text-xs font-bold ${paymentMethod === method.id ? "bg-blue-50 text-blue-700 border border-blue-200" : "bg-slate-100 text-slate-600"}`}>{method.label}</button>
                 ))}
               </div>
+
+              {paymentMethod === "qris" && (
+                qrisUrl ? (
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 flex items-center gap-3">
+                    <img src={qrisUrl} alt="QRIS" className="w-24 h-24 object-contain rounded bg-white border shrink-0" />
+                    <p className="text-xs text-slate-600">Tunjukkan QR ini ke pelanggan untuk pembayaran. Setelah pembayaran masuk, centang "Tandai sudah dibayar".</p>
+                  </div>
+                ) : (
+                  <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">
+                    QRIS belum diatur — unggah gambar QRIS lewat menu <b>Profil</b>.
+                  </p>
+                )
+              )}
 
               <label className="flex items-center gap-2 text-sm text-slate-700">
                 <input type="checkbox" checked={payNow} onChange={(e) => setPayNow(e.target.checked)} className="w-4 h-4" />

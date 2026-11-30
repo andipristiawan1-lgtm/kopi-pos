@@ -222,6 +222,7 @@ export default function PosDashboard() {
               { v: "cash", l: "Cash" },
               { v: "transfer", l: "Transfer" },
               { v: "ewallet", l: "E-Wallet" },
+              { v: "qris", l: "QRIS" },
             ].map((s) => (
               <button
                 key={s.v}

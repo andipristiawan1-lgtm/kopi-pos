@@ -61,7 +61,7 @@ export const onRequestPost: PagesFunction<{ DB: D1Database }> = async (
 
     // 2. Kode Unik (jika non-cash)
     let uniqueCode = 0;
-    const allowedPayments = ["cash", "transfer", "ewallet"];
+    const allowedPayments = ["cash", "transfer", "ewallet", "qris"];
     const paymentMethod = allowedPayments.includes(body.paymentMethod)
       ? body.paymentMethod
       : "cash";
