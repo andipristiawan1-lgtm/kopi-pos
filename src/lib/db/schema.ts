@@ -9,6 +9,7 @@ export const users = sqliteTable("users", {
   name: text("name").notNull(),
   role: text("role", { enum: ["owner", "cashier"] }).notNull(),
   passwordHash: text("password_hash").notNull(),
+  cardToken: text("card_token"), // token kartu QR absensi — NULL = belum punya kartu
   isActive: integer("is_active", { mode: "boolean" }).default(true).notNull(),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 });
@@ -164,4 +165,22 @@ export const categories = sqliteTable("categories", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull().unique(),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+});
+
+// ============================================
+// ATTENDANCE — Absensi QR Karyawan
+// ============================================
+export const attendanceLogs = sqliteTable("attendance_logs", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id),
+  workDate: text("work_date").notNull(), // "2025-01-20" (Asia/Jakarta)
+  checkIn: integer("check_in"),
+  checkOut: integer("check_out"),
+  status: text("status", { enum: ["hadir", "terlambat"] })
+    .default("hadir")
+    .notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });

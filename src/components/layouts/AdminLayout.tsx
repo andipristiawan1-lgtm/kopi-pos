@@ -64,6 +64,11 @@ const Icons = {
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
     </svg>
   ),
+  QR: () => (
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 4h4v4H4V4zm12 0h4v4h-4V4zM4 16h4v4H4v-4zm12 0h4v4h-4v-4zM10 4h.01M14 4h.01M10 8h.01M14 8h.01M10 12h4M10 16h.01M14 16h.01M10 20h4" />
+    </svg>
+  ),
   Logout: () => (
     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -100,6 +105,7 @@ export default function AdminLayout() {
     { name: "Manajemen Aula", path: "/admin/tables", icon: Icons.Hall, roles: ["owner"] },
     { name: "Pengaturan Booking", path: "/admin/booking", icon: Icons.Clock, roles: ["owner"] },
     { name: "Manajemen Kasir", path: "/admin/users", icon: Icons.Users, roles: ["owner"] },
+    { name: "Absensi Karyawan", path: "/admin/absensi", icon: Icons.QR, roles: ["owner"] },
     { name: "Manajemen Inventaris", path: "/admin/inventory", icon: Icons.Inventory, roles: ["owner"] },
     { name: "Profil Hotel", path: "/admin/profile", icon: Icons.Settings, roles: ["owner"] },
     
