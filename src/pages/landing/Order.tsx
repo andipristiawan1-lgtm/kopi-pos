@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import { useNavigate } from "react-router-dom";
 
 
@@ -319,13 +320,30 @@ export default function Order() {
                   </p>
                 </div>
               )}
-              {paymentMethod === "qris" && settings.qris_url && (
+              {paymentMethod === "qris" && (
                 <div className="text-center mt-2">
-                  <img
-                    src={settings.qris_url}
-                    alt="QRIS"
-                    className="w-40 h-40 object-contain mx-auto border rounded"
-                  />
+                  {settings?.qris_url ? (
+                    <img
+                      src={settings.qris_url}
+                      alt="QRIS"
+                      className="w-40 h-40 object-contain mx-auto border rounded"
+                    />
+                  ) : settings?.qris_payload ? (
+                    <div className="bg-white p-3 border rounded-lg inline-block">
+                      <QRCodeSVG
+                        value={settings.qris_payload}
+                        size={160}
+                        level="M"
+                      />
+                      <p className="text-xs text-gray-500 mt-2">
+                        Scan dengan aplikasi apa pun (GoPay, OVO, DANA, m-banking)
+                      </p>
+                    </div>
+                    ) : (
+                    <p className="text-xs text-amber-700">
+                      QRIS belum diatur.
+                    </p>
+                  )}
                 </div>
               )}
               <p className="text-red-600 font-bold mt-3 text-xs">

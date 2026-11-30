@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { QRCodeSVG } from "qrcode.react";
 
 export default function StoreProfile() {
   const [formData, setFormData] = useState({
@@ -19,6 +20,7 @@ export default function StoreProfile() {
     ewallet_name: "",
     ewallet_number: "",
     qris_url: "",
+    qris_payload: "",
     payment_webhook_secret: "",
   });
   const [isSaving, setIsSaving] = useState(false);
@@ -249,7 +251,7 @@ export default function StoreProfile() {
           <div>
             <h2 className="font-bold text-lg mb-4 text-coffee-800">QRIS</h2>
             <label className="block text-sm mb-1">
-              URL Gambar QRIS (Upload ke Imgur/Drive, paste link-nya)
+              URL Gambar QRIS (Opsional — upload ke Imgur/Drive, paste link-nya)
             </label>
             <input
               type="text"
@@ -259,6 +261,34 @@ export default function StoreProfile() {
               className="w-full border p-2 rounded"
               placeholder="https://..."
             />
+
+            <label className="block text-sm mb-1 mt-4">
+              Kode QRIS (EMV Payload — tempel string yang diawali "0002")
+            </label>
+            <textarea
+              name="qris_payload"
+              value={formData.qris_payload}
+              onChange={handleChange}
+              className="w-full border p-2 rounded font-mono text-xs h-20"
+              placeholder="00020101021126680014ID.CO.QRIS.WWW..."
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              Paste string dari aplikasi QRIS (generator bank/e-wallet). Sistem akan menggambar QR-nya otomatis — tidak perlu upload gambar.
+            </p>
+
+            {(formData.qris_payload || "").trim().startsWith("0002") && (
+              <div className="mt-4 flex items-center gap-4 bg-coffee-50 border border-coffee-100 rounded-xl p-4">
+                <div className="bg-white p-2 rounded-lg border shrink-0">
+                  <QRCodeSVG value={formData.qris_payload.trim()} size={120} level="M" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-coffee-900">Preview QR</p>
+                  <p className="text-xs text-gray-500 mt-1">
+                    QR statis — pelanggan scan lalu isi nominal sendiri di aplikasi mereka.
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
 
           <button
