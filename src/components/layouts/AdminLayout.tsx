@@ -106,6 +106,7 @@ export default function AdminLayout() {
     { name: "Pengaturan Booking", path: "/admin/booking", icon: Icons.Clock, roles: ["owner"] },
     { name: "Manajemen Kasir", path: "/admin/users", icon: Icons.Users, roles: ["owner"] },
     { name: "Absensi Karyawan", path: "/admin/absensi", icon: Icons.QR, roles: ["owner"] },
+    { name: "Log Pembayaran", path: "/admin/payments", icon: Icons.Inventory, roles: ["owner"] },
     { name: "Manajemen Inventaris", path: "/admin/inventory", icon: Icons.Inventory, roles: ["owner"] },
     { name: "Profil Hotel", path: "/admin/profile", icon: Icons.Settings, roles: ["owner"] },
     

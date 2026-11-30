@@ -22,6 +22,7 @@ import KitchenDisplay from "./pages/pos/KitchenDisplay";
 import InventoryManager from "./pages/admin/InventoryManager";
 import AttendanceManager from "./pages/admin/AttendanceManager";
 import AttendanceScan from "./pages/admin/AttendanceScan";
+import PaymentLogs from "./pages/admin/PaymentLogs";
 
 export default function App() {
   return (
@@ -50,6 +51,7 @@ export default function App() {
           <Route path="users" element={<RequireOwner><UserManager /></RequireOwner>} />
           <Route path="categories" element={<RequireOwner><CategoryManager /></RequireOwner>} />
           <Route path="absensi" element={<RequireOwner><AttendanceManager /></RequireOwner>} />
+          <Route path="payments" element={<RequireOwner><PaymentLogs /></RequireOwner>} />
           <Route path="absensi/scan" element={<AttendanceScan />} />
 
           {/* Rute Kasir (Owner & Cashier bisa akses) */}
