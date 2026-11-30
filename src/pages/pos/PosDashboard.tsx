@@ -35,6 +35,14 @@ export default function PosDashboard() {
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
   const [storeProfile, setStoreProfile] = useState<{ name: string; address: string; phone: string } | null>(null);
 
+  // FILTER + PAGINATION (client-side; < 100 order per hari aman tanpa query server)
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [paymentFilter, setPaymentFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const PER_PAGE = 9;
+
   const fetchOrders = () => {
     fetch(API("/api/orders/list"))
       .then((res) => res.json())
@@ -101,10 +109,32 @@ export default function PosDashboard() {
 
   if (loading) return <div className="p-10 text-center">Memuat antrean...</div>;
 
+  // === FILTER PIPELINE ===
+  const q = search.trim().toLowerCase();
+  const filtered = orders.filter((o) => {
+    if (statusFilter !== "all" && o.status !== statusFilter) return false;
+    if (typeFilter !== "all" && o.order_type !== typeFilter) return false;
+    if (paymentFilter !== "all" && o.payment_method !== paymentFilter) return false;
+    if (q) {
+      const hay = [
+        o.order_number,
+        o.customer_name || "",
+        o.table_number || "",
+        ...o.items.map((i) => i.name),
+      ].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const safePage = Math.min(page, totalPages);
+  const paged = filtered.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE);
+
   return (
     <div>
       {/* HEADER */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
         <div>
           <h1 className="text-3xl font-bold text-coffee-900">Dashboard Kasir (POS)</h1>
         </div>
@@ -123,14 +153,104 @@ export default function PosDashboard() {
         </div>
       </div>
 
+      {/* SEARCH + KATEGORI */}
+      <div className="bg-white rounded-xl shadow-sm border border-coffee-100 p-4 mb-6 space-y-3">
+        <div className="relative">
+          <svg className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            placeholder="Cari no. pesanan, nama pelanggan, meja, atau nama menu…"
+            className="w-full pl-10 pr-4 py-2.5 border border-coffee-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-coffee-300"
+          />
+        </div>
+
+        <div className="flex flex-wrap gap-4">
+          {/* Kategori Status */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs font-bold text-gray-400 uppercase mr-1">Status</span>
+            {[
+              { v: "all", l: "Semua" },
+              { v: "pending", l: "Pending" },
+              { v: "preparing", l: "Proses" },
+              { v: "ready", l: "Siap" },
+              { v: "completed", l: "Selesai" },
+              { v: "cancelled", l: "Batal" },
+            ].map((s) => (
+              <button
+                key={s.v}
+                onClick={() => { setStatusFilter(s.v); setPage(1); }}
+                className={`text-xs font-bold px-3 py-1.5 rounded-full transition ${
+                  statusFilter === s.v ? "bg-coffee-700 text-white shadow" : "bg-coffee-50 text-coffee-700 hover:bg-coffee-100"
+                }`}
+              >
+                {s.l}
+              </button>
+            ))}
+          </div>
+
+          {/* Kategori Jenis */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs font-bold text-gray-400 uppercase mr-1">Jenis</span>
+            {[
+              { v: "all", l: "Semua" },
+              { v: "dine_in", l: "Dine-in" },
+              { v: "take_away", l: "Take-away" },
+              { v: "booking", l: "Booking" },
+              { v: "hotel", l: "Kamar" },
+            ].map((s) => (
+              <button
+                key={s.v}
+                onClick={() => { setTypeFilter(s.v); setPage(1); }}
+                className={`text-xs font-bold px-3 py-1.5 rounded-full transition ${
+                  typeFilter === s.v ? "bg-indigo-600 text-white shadow" : "bg-indigo-50 text-indigo-600 hover:bg-indigo-100"
+                }`}
+              >
+                {s.l}
+              </button>
+            ))}
+          </div>
+
+          {/* Kategori Pembayaran */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs font-bold text-gray-400 uppercase mr-1">Bayar</span>
+            {[
+              { v: "all", l: "Semua" },
+              { v: "cash", l: "Cash" },
+              { v: "transfer", l: "Transfer" },
+              { v: "ewallet", l: "E-Wallet" },
+            ].map((s) => (
+              <button
+                key={s.v}
+                onClick={() => { setPaymentFilter(s.v); setPage(1); }}
+                className={`text-xs font-bold px-3 py-1.5 rounded-full transition ${
+                  paymentFilter === s.v ? "bg-emerald-600 text-white shadow" : "bg-emerald-50 text-emerald-600 hover:bg-emerald-100"
+                }`}
+              >
+                {s.l}
+              </button>
+            ))}
+          </div>
+
+          <span className="self-center text-xs text-gray-400 ml-auto">
+            {filtered.length} pesanan
+          </span>
+        </div>
+      </div>
+
       {/* KONTEN */}
-      {orders.length === 0 ? (
+      {paged.length === 0 ? (
         <div className="text-center p-12 bg-white rounded-xl shadow-sm text-gray-500">
-          Belum ada pesanan masuk hari ini.
+          {orders.length === 0
+            ? "Belum ada pesanan masuk hari ini."
+            : "Tidak ada pesanan yang cocok dengan filter."}
         </div>
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {orders.map((order) => (
+          {paged.map((order) => (
             <div
               key={order.id}
               className={`bg-white rounded-xl shadow-md border-t-4 p-5 flex flex-col ${
@@ -262,6 +382,39 @@ export default function PosDashboard() {
               </div>
             </div>
           ))}
+
+          {/* PAGINATION */}
+          {totalPages > 1 && (
+            <div className="col-span-full flex items-center justify-center gap-2 mt-2">
+              <button
+                onClick={() => setPage(Math.max(1, safePage - 1))}
+                disabled={safePage === 1}
+                className="px-4 py-2 rounded-lg text-sm font-bold bg-white border border-coffee-200 text-coffee-700 hover:bg-coffee-50 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                ‹ Prev
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                <button
+                  key={p}
+                  onClick={() => setPage(p)}
+                  className={`w-9 h-9 rounded-lg text-sm font-bold transition ${
+                    p === safePage
+                      ? "bg-coffee-700 text-white shadow"
+                      : "bg-white border border-coffee-200 text-coffee-700 hover:bg-coffee-50"
+                  }`}
+                >
+                  {p}
+                </button>
+              ))}
+              <button
+                onClick={() => setPage(Math.min(totalPages, safePage + 1))}
+                disabled={safePage === totalPages}
+                className="px-4 py-2 rounded-lg text-sm font-bold bg-white border border-coffee-200 text-coffee-700 hover:bg-coffee-50 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                Next ›
+              </button>
+            </div>
+          )}
         </div>
       )}
 
