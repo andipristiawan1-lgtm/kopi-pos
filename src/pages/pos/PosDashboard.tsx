@@ -200,7 +200,7 @@ export default function PosDashboard() {
               { v: "dine_in", l: "Dine-in" },
               { v: "take_away", l: "Take-away" },
               { v: "booking", l: "Booking" },
-              { v: "hotel", l: "Kamar" },
+              { v: "hotel", l: "Meja" },
             ].map((s) => (
               <button
                 key={s.v}

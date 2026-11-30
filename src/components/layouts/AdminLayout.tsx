@@ -100,9 +100,9 @@ export default function AdminLayout() {
   // DAFTAR MENU DENGAN PEMBATASAN ROLE
   const menuItems = [
     { name: "Dashboard", path: "/admin", icon: Icons.Dashboard, roles: ["owner"] },
-    { name: "Manajemen Kamar", path: "/admin/menu", icon: Icons.Room, roles: ["owner"] },
-    { name: "Kategori Kamar", path: "/admin/categories", icon: Icons.Category, roles: ["owner"] },
-    { name: "Manajemen Aula", path: "/admin/tables", icon: Icons.Hall, roles: ["owner"] },
+    { name: "Manajemen Menu", path: "/admin/menu", icon: Icons.Room, roles: ["owner"] },
+    { name: "Kategori Menu", path: "/admin/categories", icon: Icons.Category, roles: ["owner"] },
+    { name: "Manajemen Meja", path: "/admin/tables", icon: Icons.Hall, roles: ["owner"] },
     { name: "Pengaturan Booking", path: "/admin/booking", icon: Icons.Clock, roles: ["owner"] },
     { name: "Manajemen Kasir", path: "/admin/users", icon: Icons.Users, roles: ["owner"] },
     { name: "Absensi Karyawan", path: "/admin/absensi", icon: Icons.QR, roles: ["owner"] },
