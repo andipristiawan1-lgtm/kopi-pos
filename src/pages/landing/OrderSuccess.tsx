@@ -1,6 +1,6 @@
 import { useParams, Link } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { QRCodeSVG } from "qrcode.react";
+import QrisCode from "../../components/QrisCode";
 
 export default function OrderSuccess() {
   const { orderNumber } = useParams();
@@ -238,19 +238,14 @@ export default function OrderSuccess() {
 
                 {orderData.payment_method === "qris" && (store.qris_url || store.qris_payload) && (
                   <div className="text-center bg-gray-50 p-3 rounded-lg border border-gray-100">
-                    {store.qris_url ? (
-                      <img
-                        src={store.qris_url}
-                        alt="QRIS"
-                        className="w-40 h-40 object-contain mx-auto border rounded-lg bg-white p-2"
-                      />
-                    ) : (
-                      <div className="inline-block bg-white p-2 border rounded-lg">
-                        <QRCodeSVG value={store.qris_payload} size={160} level="M" />
-                      </div>
-                    )}
+                    <QrisCode
+                      url={store.qris_url}
+                      payload={store.qris_payload}
+                      amount={totalTagihan}
+                      size={160}
+                    />
                     <p className="text-xs text-gray-500 mt-2">
-                      Scan dengan aplikasi apa pun (m-banking, GoPay, OVO, DANA)
+                      Scan — nominal otomatis terisi, lalu bayar
                     </p>
                   </div>
                 )}

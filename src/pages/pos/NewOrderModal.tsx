@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { QRCodeSVG } from "qrcode.react";
+import QrisCode from "../../components/QrisCode";
 
 type MenuItem = {
   id: number;
@@ -243,14 +243,10 @@ export default function NewOrderModal({
               {paymentMethod === "qris" && (
                 qrisUrl || qrisPayload ? (
                   <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 flex items-center gap-3">
-                    {qrisUrl ? (
-                      <img src={qrisUrl} alt="QRIS" className="w-24 h-24 object-contain rounded bg-white border shrink-0" />
-                    ) : (
-                      <div className="w-24 h-24 bg-white rounded border shrink-0 flex items-center justify-center">
-                        <QRCodeSVG value={qrisPayload} size={88} level="M" />
-                      </div>
-                    )}
-                    <p className="text-xs text-slate-600">Tunjukkan QR ini ke pelanggan untuk pembayaran. Setelah pembayaran masuk, centang "Tandai sudah dibayar".</p>
+                    <div className="w-24 h-24 shrink-0 flex items-center justify-center">
+                      <QrisCode url={qrisUrl} payload={qrisPayload} amount={subtotal} size={88} />
+                    </div>
+                    <p className="text-xs text-slate-600">Tunjukkan QR ini ke pelanggan — nominal Rp {subtotal.toLocaleString("id-ID")} otomatis terisi. Setelah dibayar, centang "Tandai sudah dibayar".</p>
                   </div>
                 ) : (
                   <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">
