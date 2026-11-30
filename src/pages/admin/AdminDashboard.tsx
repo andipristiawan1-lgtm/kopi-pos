@@ -54,7 +54,7 @@ export default function AdminDashboard() {
       {/* Header Halaman */}
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-gray-800">Ringkasan Hari Ini</h1>
-        <p className="text-gray-500 mt-1">Pantau performa hotel Anda secara sekilas.</p>
+        <p className="text-gray-500 mt-1">Pantau performa Anda secara sekilas.</p>
       </div>
 
       {/* Kartu Statistik */}

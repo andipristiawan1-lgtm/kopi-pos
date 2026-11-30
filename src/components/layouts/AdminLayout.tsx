@@ -108,7 +108,7 @@ export default function AdminLayout() {
     { name: "Absensi Karyawan", path: "/admin/absensi", icon: Icons.QR, roles: ["owner"] },
     { name: "Log Pembayaran", path: "/admin/payments", icon: Icons.Inventory, roles: ["owner"] },
     { name: "Manajemen Inventaris", path: "/admin/inventory", icon: Icons.Inventory, roles: ["owner"] },
-    { name: "Profil Hotel", path: "/admin/profile", icon: Icons.Settings, roles: ["owner"] },
+    { name: "Profil", path: "/admin/profile", icon: Icons.Settings, roles: ["owner"] },
     
     // MENU KHUSUS KASIR (Dan Owner juga bisa lihat)
     { name: "Kasir (POS)", path: "/admin/pos", icon: Icons.POS, roles: ["owner", "cashier"] },
@@ -138,7 +138,7 @@ export default function AdminLayout() {
       >
         <div className="h-20 flex items-center px-6 border-b border-white/10">
           <Link to="/admin" className="text-xl font-bold text-white flex items-center gap-3 tracking-wide">
-            <span className="text-2xl">🏨</span> 
+            <span className="text-2xl"></span> 
             <span>Admin Panel</span>
           </Link>
         </div>
