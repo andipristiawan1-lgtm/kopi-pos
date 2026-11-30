@@ -175,7 +175,7 @@ export default function StoreProfile() {
               placeholder="Gunakan secret acak yang panjang"
             />
             <p className="text-xs text-gray-500 mt-2">
-              Gunakan nilai ini di URL dan query MacroDroid. Jangan bagikan kepada pihak lain.
+              Gunakan nilai ini di URL dan query. Jangan bagikan kepada pihak lain.
             </p>
           </div>
 
