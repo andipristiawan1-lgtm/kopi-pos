@@ -294,20 +294,46 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       {/* ---------- PRINT CSS: jalur browser (window.print) ---------- */}
-      {/* Ukuran kertas mengikuti Setting Printer (58mm / 80mm) */}
+      {/* Ukuran kertas mengikuti Setting Printer (58mm / 80mm).
+          Metode display:none — sembunyikan SEMUA halaman, tampilkan HANYA
+          #struk-preview; lebih reliable daripada trik visibility karena
+          parent dengan overflow/flex tidak mengganggu layout cetak. */}
       <style>{`
         @page { size: ${paper}mm auto; margin: 2mm; }
         @media print {
-          body * { visibility: hidden; }
-          #struk-preview, #struk-preview * { visibility: visible; }
+          /* Sembunyikan semuanya KECUALI rantai print-root (modal struk) */
+          body *:not(.print-root):not(.print-root *) { display: none !important; }
+          /* Netralkan overlay modal saat print — struk harus jadi konten utama */
+          .print-root {
+            position: static !important;
+            display: block !important;
+            background: #fff !important;
+            box-shadow: none !important;
+            max-height: none !important;
+            width: 100% !important;
+            max-width: none !important;
+            inset: auto !important;
+            padding: 0 !important;
+            margin: 0 !important;
+          }
+          .print-root > *:not(#struk-preview) { display: none !important; }
           #struk-preview {
-            position: absolute; left: 0; top: 0; width: 100%;
-            max-height: none !important; overflow: visible !important;
-            box-shadow: none !important; border: none !important; padding: 0 !important;
+            position: static !important;
+            max-height: none !important;
+            overflow: visible !important;
+            box-shadow: none !important;
+            border: none !important;
+            padding: 8px !important;
+            width: 100% !important;
+            background: #fff !important;
+          }
+          #struk-preview * {
+            visibility: visible !important;
+            color: #000 !important;
           }
         }
       `}</style>
-      <div className="bg-white rounded-lg w-full max-w-sm shadow-xl max-h-[90vh] flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-sm shadow-xl max-h-[90vh] flex flex-col print-root">
 
         {/* ---------- STATUS BAR ---------- */}
         <div className="p-3 border-b bg-gray-50 text-xs">
