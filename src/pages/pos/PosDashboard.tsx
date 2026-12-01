@@ -39,8 +39,6 @@ export default function PosDashboard() {
   // FILTER + PAGINATION (client-side; < 100 order per hari aman tanpa query server)
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [typeFilter, setTypeFilter] = useState("all");
-  const [paymentFilter, setPaymentFilter] = useState("all");
   const [paidFilter, setPaidFilter] = useState("all");
   const [page, setPage] = useState(1);
   const PER_PAGE = 9;
@@ -117,8 +115,6 @@ export default function PosDashboard() {
   const q = search.trim().toLowerCase();
   const filtered = orders.filter((o) => {
     if (statusFilter !== "all" && o.status !== statusFilter) return false;
-    if (typeFilter !== "all" && o.order_type !== typeFilter) return false;
-    if (paymentFilter !== "all" && o.payment_method !== paymentFilter) return false;
     if (paidFilter !== "all" && (paidFilter === "paid") !== o.is_paid) return false;
     if (q) {
       const hay = [
@@ -190,50 +186,6 @@ export default function PosDashboard() {
                 onClick={() => { setStatusFilter(s.v); setPage(1); }}
                 className={`text-xs font-bold px-3 py-1.5 rounded-full transition ${
                   statusFilter === s.v ? "bg-coffee-700 text-white shadow" : "bg-coffee-50 text-coffee-700 hover:bg-coffee-100"
-                }`}
-              >
-                {s.l}
-              </button>
-            ))}
-          </div>
-
-          {/* Kategori Jenis */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-bold text-gray-400 uppercase mr-1">Jenis</span>
-            {[
-              { v: "all", l: "Semua" },
-              { v: "dine_in", l: "Dine-in" },
-              { v: "take_away", l: "Take-away" },
-              { v: "booking", l: "Booking" },
-              { v: "hotel", l: "Meja" },
-            ].map((s) => (
-              <button
-                key={s.v}
-                onClick={() => { setTypeFilter(s.v); setPage(1); }}
-                className={`text-xs font-bold px-3 py-1.5 rounded-full transition ${
-                  typeFilter === s.v ? "bg-indigo-600 text-white shadow" : "bg-indigo-50 text-indigo-600 hover:bg-indigo-100"
-                }`}
-              >
-                {s.l}
-              </button>
-            ))}
-          </div>
-
-          {/* Kategori Pembayaran */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-bold text-gray-400 uppercase mr-1">Bayar</span>
-            {[
-              { v: "all", l: "Semua" },
-              { v: "cash", l: "Cash" },
-              { v: "transfer", l: "Transfer" },
-              { v: "ewallet", l: "E-Wallet" },
-              { v: "qris", l: "QRIS" },
-            ].map((s) => (
-              <button
-                key={s.v}
-                onClick={() => { setPaymentFilter(s.v); setPage(1); }}
-                className={`text-xs font-bold px-3 py-1.5 rounded-full transition ${
-                  paymentFilter === s.v ? "bg-emerald-600 text-white shadow" : "bg-emerald-50 text-emerald-600 hover:bg-emerald-100"
                 }`}
               >
                 {s.l}
