@@ -112,11 +112,18 @@ export default function OrderSuccess() {
   };
   const totalTagihan = orderData.total_amount;
   const statusLabels: Record<string, string> = {
-    pending: "Pesanan Diterima",
-    preparing: "Sedang Diproses",
-    ready: "Pesanan Siap",
+    pending: "Menunggu Diproses",
+    preparing: "Sedang Dibuat",
+    ready: "Siap Diantar / Diambil",
     completed: "Pesanan Selesai",
     cancelled: "Pesanan Dibatalkan",
+  };
+  const statusHints: Record<string, string> = {
+    pending: "Pesanan tercatat, menunggu diproses dapur.",
+    preparing: "Pesanan sedang dibuat oleh dapur.",
+    ready: "Pesanan siap, akan segera diantar / dapat diambil.",
+    completed: "Pesanan selesai. Terima kasih!",
+    cancelled: "Pesanan dibatalkan. Hubungi kasir bila ada kekeliruan.",
   };
   const statusLabel = statusLabels[orderData.status] || orderData.status;
 
@@ -325,6 +332,9 @@ export default function OrderSuccess() {
             <div className="rounded-xl border border-coffee-200 bg-coffee-50 p-3">
               <p className="text-xs text-coffee-600 font-medium">Status Pesanan</p>
               <p className="text-sm font-bold text-coffee-900 mt-1">{statusLabel}</p>
+              <p className="text-xs text-coffee-500 mt-0.5">
+                {statusHints[orderData.status]}
+              </p>
             </div>
           </div>
 
