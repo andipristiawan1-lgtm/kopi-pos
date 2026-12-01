@@ -48,7 +48,9 @@ export default function PosDashboard() {
     fetch(API("/api/orders/list"))
       .then((res) => res.json())
       .then((data) => {
-        if (data.data) setOrders(data.data);
+        if (data.data)
+          // is_paid datang dari D1 sebagai 0/1 — normalisasi ke boolean
+          setOrders(data.data.map((o) => ({ ...o, is_paid: !!o.is_paid })));
         setLoading(false);
       })
       .catch(() => setLoading(false));
