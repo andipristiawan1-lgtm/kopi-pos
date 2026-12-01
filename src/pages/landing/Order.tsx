@@ -138,8 +138,8 @@ export default function Order() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8 grid md:grid-cols-3 gap-8">
-      <div className="md:col-span-2">
+    <div className="max-w-6xl mx-auto px-4 py-8 grid md:grid-cols-3 gap-8 overflow-x-hidden">
+      <div className="md:col-span-2 min-w-0">
         <h1 className="text-2xl md:text-3xl font-bold text-coffee-900 mb-4">Pesan Menu</h1>
 
         {/* Pencarian */}
@@ -235,7 +235,7 @@ export default function Order() {
         )}
       </div>
 
-      <div className="bg-white p-6 rounded-xl shadow-lg border border-coffee-100 h-fit sticky top-24">
+      <div className="bg-white p-6 rounded-xl shadow-lg border border-coffee-100 h-fit md:sticky md:top-24 min-w-0">
         <h2 className="text-xl font-bold text-coffee-900 mb-4 border-b pb-2">
           Keranjang
         </h2>
