@@ -255,6 +255,21 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+      {/* ---------- PRINT CSS: jalur browser (window.print) ---------- */}
+      {/* Dipakai tombol "Cetak via Browser": hanya preview struk yang tercetak,
+          ukuran kertas thermal 80mm, --kiosk-printing akan skip dialog otomatis */}
+      <style>{`
+        @page { size: 80mm auto; margin: 2mm; }
+        @media print {
+          body * { visibility: hidden; }
+          #struk-preview, #struk-preview * { visibility: visible; }
+          #struk-preview {
+            position: absolute; left: 0; top: 0; width: 100%;
+            max-height: none !important; overflow: visible !important;
+            box-shadow: none !important; border: none !important; padding: 0 !important;
+          }
+        }
+      `}</style>
       <div className="bg-white rounded-lg w-full max-w-sm shadow-xl max-h-[90vh] flex flex-col">
 
         {/* ---------- STATUS BAR CLEANTER ---------- */}
@@ -300,7 +315,7 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
         )}
 
         {/* ---------- PREVIEW STRUK ---------- */}
-        <div className="p-5 overflow-y-auto flex-1">
+        <div id="struk-preview" className="p-5 overflow-y-auto flex-1">
           <div className="font-mono text-xs text-black">
             <div className="text-center mb-4">
               <h2 className="font-bold text-lg uppercase">{resolved.name}</h2>
@@ -432,6 +447,16 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
               🔄
             </button>
           )}
+
+          {/* Jalur alternatif: print via browser (dialog print / --kiosk-printing).
+              Tampil selalu, jadi tetap ada jalan keluar meski bridge/Cleanter mati. */}
+          <button
+            onClick={() => window.print()}
+            title="Cetak via dialog print browser (untuk printer USB/system)"
+            className="px-3 py-2 bg-slate-200 text-slate-700 rounded font-bold hover:bg-slate-300"
+          >
+            🖨️ Browser
+          </button>
 
           <button
             onClick={handlePrint}
