@@ -24,6 +24,7 @@ import InventoryManager from "./pages/admin/InventoryManager";
 import AttendanceManager from "./pages/admin/AttendanceManager";
 import AttendanceScan from "./pages/admin/AttendanceScan";
 import PaymentLogs from "./pages/admin/PaymentLogs";
+import PrinterSettings from "./pages/admin/PrinterSettings";
 
 export default function App() {
   return (
@@ -60,6 +61,7 @@ export default function App() {
           <Route path="pos" element={<PosDashboard />} />
           <Route path="riwayat" element={<OrderHistory />} />
           <Route path="dapur" element={<KitchenDisplay />} />
+          <Route path="printer" element={<PrinterSettings />} />
         </Route>
 
         {/* Redirect path lama ke path baru */}

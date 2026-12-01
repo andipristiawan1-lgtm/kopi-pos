@@ -114,6 +114,7 @@ export default function AdminLayout() {
     { name: "Kasir (POS)", path: "/admin/pos", icon: Icons.POS, roles: ["owner", "cashier"] },
     { name: "Riwayat Pesanan", path: "/admin/riwayat", icon: Icons.History, roles: ["owner", "cashier"] },
     { name: "Dapur", path: "/admin/dapur", icon: Icons.Kitchen, roles: ["owner", "cashier"] },
+    { name: "Setting Printer", path: "/admin/printer", icon: Icons.POS, roles: ["owner", "cashier"] },
   ];
 
   const handleLogout = async () => {

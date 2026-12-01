@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { getPrintMode, getPrintPaper } from "./printerSettings";
 
 // ============================================================
 // CONFIG
@@ -197,6 +198,9 @@ function buildReceipt(order: any, store: Required<StoreProfile>): unknown[] {
 // ============================================================
 export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
   const resolved = resolveStore(store);
+  // Preferensi dari halaman Setting Printer (per perangkat)
+  const [mode] = useState<PrintMode>(() => getPrintMode());
+  const [paper] = useState<PrintPaper>(() => getPrintPaper());
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [checking, setChecking] = useState(true);
   const [printing, setPrinting] = useState(false);
@@ -216,8 +220,13 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
   };
 
   useEffect(() => {
-    refresh();
+    // Cek bridge hanya perlu jika mode cleanter
+    if (mode === "cleanter") refresh();
   }, []);
+
+  const printViaBrowser = () => {
+    window.print();
+  };
 
   const handlePrint = async () => {
     if (!order || printing) return;
@@ -234,6 +243,20 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
 
     setPrinting(true);
     setResult(null);
+
+    // ---------- ROUTING SESUAI MODE ----------
+    if (mode === "browser") {
+      // Jalur browser: cetak preview struk via dialog print
+      printViaBrowser();
+      setPrinting(false);
+      setResult({
+        type: "success",
+        text: "Struk dikirim ke dialog print browser",
+      });
+      return;
+    }
+
+    // Mode cleanter (default): kirim ke printer bluetooth via bridge
     try {
       const content = buildReceipt(order, resolved);
       const res = await sendPrint(content);
@@ -259,15 +282,16 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
   const isPaid = !!order.is_paid;
   const bridgeInstalled = !!health;
   const printerReady = !!health?.printer?.connected;
-  const canPrint = bridgeInstalled && printerReady && !printing && isPaid;
+  // Browser: tidak butuh bridge; Cleanter: wajib bridge + printer siap
+  const canPrint =
+    isPaid && !printing && (mode === "browser" || (bridgeInstalled && printerReady));
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       {/* ---------- PRINT CSS: jalur browser (window.print) ---------- */}
-      {/* Dipakai tombol "Cetak via Browser": hanya preview struk yang tercetak,
-          ukuran kertas thermal 80mm, --kiosk-printing akan skip dialog otomatis */}
+      {/* Ukuran kertas mengikuti Setting Printer (58mm / 80mm) */}
       <style>{`
-        @page { size: 80mm auto; margin: 2mm; }
+        @page { size: ${paper}mm auto; margin: 2mm; }
         @media print {
           body * { visibility: hidden; }
           #struk-preview, #struk-preview * { visibility: visible; }
@@ -280,32 +304,48 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
       `}</style>
       <div className="bg-white rounded-lg w-full max-w-sm shadow-xl max-h-[90vh] flex flex-col">
 
-        {/* ---------- STATUS BAR CLEANTER ---------- */}
+        {/* ---------- STATUS BAR ---------- */}
         <div className="p-3 border-b bg-gray-50 text-xs">
-          {checking ? (
-            <p className="text-gray-500">🔄 Mengecek Cleanter...</p>
-          ) : !bridgeInstalled ? (
-            <div className="text-red-700">
-              <p className="font-bold">❌ Cleanter tidak terdeteksi</p>
-              <p className="text-gray-600 mt-1">
-                Install Cleanter di HP Android, lalu buka halaman ini via Chrome.
-              </p>
-            </div>
-          ) : printerReady ? (
-            <p className="text-green-700 font-bold">
-              ✅ Siap cetak — {health?.printer.name}
-            </p>
-          ) : (
-            <div className="text-red-700">
-              <p className="font-bold">
-                ⚠️ {ERROR_LABEL[health?.printer.problem || ""] || "Printer belum siap"}
-              </p>
-              {health?.printer.problem && (
-                <p className="text-gray-600 mt-1 font-mono text-[10px]">
-                  {health.printer.problem}
+          <p className="font-bold text-gray-700 mb-1">
+            Mode: {mode === "browser" ? "Browser" : "Cleanter"} · Kertas:{" "}
+            {paper}mm
+            <span className="font-normal text-gray-400">
+              {" "}
+              (diatur di Setting Printer)
+            </span>
+          </p>
+          {mode === "cleanter" &&
+            (checking ? (
+              <p className="text-gray-500">🔄 Mengecek Cleanter...</p>
+            ) : !bridgeInstalled ? (
+              <div className="text-red-700">
+                <p className="font-bold">❌ Cleanter tidak terdeteksi</p>
+                <p className="text-gray-600 mt-1">
+                  Install Cleanter di HP Android, lalu buka halaman ini via Chrome.
+                  Atau ubah Mode ke Browser di Setting Printer.
                 </p>
-              )}
-            </div>
+              </div>
+            ) : printerReady ? (
+              <p className="text-green-700 font-bold">
+                ✅ Siap cetak — {health?.printer.name}
+              </p>
+            ) : (
+              <div className="text-red-700">
+                <p className="font-bold">
+                  ⚠️ {ERROR_LABEL[health?.printer.problem || ""] || "Printer belum siap"}
+                </p>
+                {health?.printer.problem && (
+                  <p className="text-gray-600 mt-1 font-mono text-[10px]">
+                    {health.printer.problem}
+                  </p>
+                )}
+              </div>
+            ))}
+          {mode === "browser" && (
+            <p className="text-gray-500">
+              Struk akan dicetak via dialog print browser
+              {paper === "58" ? " (pilih kertas 58mm)" : ""}.
+            </p>
           )}
         </div>
 
@@ -460,7 +500,7 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
             Tutup
           </button>
 
-          {!printerReady && bridgeInstalled && (
+          {mode === "cleanter" && !printerReady && bridgeInstalled && (
             <button
               onClick={refresh}
               title="Cek ulang status printer"
@@ -470,23 +510,16 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
             </button>
           )}
 
-          {/* Jalur alternatif: print via browser (dialog print / --kiosk-printing).
-              Tampil selalu, jadi tetap ada jalan keluar meski bridge/Cleanter mati. */}
-          <button
-            onClick={() => window.print()}
-            title="Cetak via dialog print browser (untuk printer USB/system)"
-            className="px-3 py-2 bg-slate-200 text-slate-700 rounded font-bold hover:bg-slate-300"
-          >
-            🖨️ Browser
-          </button>
-
+          {/* SATU TOMBOL CETAK — routing mengikuti Mode di Setting Printer:
+              browser → dialog print (ukuran kertas ikut setting),
+              cleanter → kirim ke printer bluetooth via Cleanter */}
           <button
             onClick={handlePrint}
             disabled={!canPrint}
             title={
               !isPaid
                 ? "Tandai pesanan sebagai LUNAS untuk mencetak struk"
-                : !printerReady
+                : mode === "cleanter" && !printerReady
                 ? "Printer belum siap"
                 : ""
             }
