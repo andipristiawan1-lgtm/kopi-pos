@@ -10,6 +10,7 @@ type Order = {
   order_type: string;
   table_number: string;
   customer_name: string;
+  customer_phone: string | null;
   status: string;
   total_amount: number;
   payment_method: string;
@@ -290,6 +291,9 @@ export default function PosDashboard() {
                 <div className="md:hidden flex items-center justify-between mt-1">
                   <span className="text-[11px] text-gray-500 truncate">
                     {order.customer_name || (order.order_type === "take_away" ? "Take-away" : "")}
+                    {order.customer_phone && (
+                      <span className="text-gray-400"> · {order.customer_phone}</span>
+                    )}
                   </span>
                   <span className="text-sm font-bold text-coffee-900 ml-2 whitespace-nowrap">
                     Rp {order.total_amount.toLocaleString("id-ID")}
@@ -300,6 +304,9 @@ export default function PosDashboard() {
               {/* Pelanggan */}
               <div className="hidden md:block col-span-2 text-sm text-gray-700 truncate">
                 {order.customer_name || "-"}
+                {order.customer_phone && (
+                  <span className="block text-[11px] text-gray-400">{order.customer_phone}</span>
+                )}
               </div>
 
               {/* Tipe */}
@@ -428,6 +435,9 @@ export default function PosDashboard() {
                 </p>
                 <p className="text-gray-600 mb-2">
                   Oleh: {detailOrder.customer_name}
+                  {detailOrder.customer_phone && (
+                    <span className="text-gray-500"> · 📱 {detailOrder.customer_phone}</span>
+                  )}
                 </p>
                 <ul className="space-y-1 mb-3">
                   {detailOrder.items.map((item, idx) => (
