@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getPrintMode, getPrintPaper } from "./printerSettings";
+import {
+  getPrintMode,
+  getPrintPaper,
+  type PrintMode,
+  type PrintPaper,
+} from "./printerSettings";
 
 // ============================================================
 // CONFIG
