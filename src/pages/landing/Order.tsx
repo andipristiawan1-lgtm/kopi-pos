@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import QrisCode from "../../components/QrisCode";
 
 
-type MenuItem = { id: number; name: string; price: number; category: string; imageUrl?: string | null };
+type MenuItem = { id: number; name: string; description?: string | null; price: number; category: string; imageUrl?: string | null };
 type CartItem = MenuItem & { quantity: number };
 
 export default function Order() {
