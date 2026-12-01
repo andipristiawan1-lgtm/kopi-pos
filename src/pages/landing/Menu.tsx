@@ -93,60 +93,63 @@ export default function Menu() {
         </p>
       </div>
 
-      {/* Filter Kategori */}
-      <div className="flex flex-wrap justify-center gap-2 mb-10">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setActiveCategory(cat)}
-            className={`px-5 py-2 rounded-full text-sm font-bold capitalize transition-all duration-200 ${
-              activeCategory === cat
-                ? "bg-coffee-700 text-white shadow-lg scale-105 ring-2 ring-coffee-300"
-                : "bg-white text-gray-600 border border-gray-200 hover:border-coffee-500 hover:text-coffee-600"
-            }`}
-          >
-            {cat.replace("-", " ")}
-          </button>
-        ))}
+      {/* Filter Kategori — sticky & scroll horizontal di HP */}
+      <div className="sticky top-[64px] z-30 -mx-4 px-4 py-3 mb-8 bg-coffee-50/95 backdrop-blur-sm border-b border-coffee-100">
+        <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setActiveCategory(cat)}
+              className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-sm font-bold capitalize transition-all duration-200 ${
+                activeCategory === cat
+                  ? "bg-coffee-700 text-white shadow-lg ring-2 ring-coffee-300"
+                  : "bg-white text-gray-600 border border-gray-200 hover:border-coffee-500 hover:text-coffee-600"
+              }`}
+            >
+              {cat.replace("-", " ")}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Grid Menu */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* Grid Menu — 2 kolom di HP, 3 di desktop */}
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
         {filteredMenu.map((item) => (
           <div
             key={item.id}
             className="bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 overflow-hidden flex flex-col group"
           >
             {/* Gambar Menu */}
-            <div className="h-48 bg-coffee-100 relative overflow-hidden">
+            <div className="h-32 md:h-48 bg-coffee-100 relative overflow-hidden">
               <img
                 src={
                   item.imageUrl || fallbackImage
                 }
                 alt={item.name}
+                loading="lazy"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
-              <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-bold text-coffee-800 shadow-sm capitalize">
+              <div className="absolute top-2 right-2 md:top-3 md:right-3 bg-white/90 backdrop-blur-sm px-2 py-0.5 md:px-3 md:py-1 rounded-full text-[10px] md:text-sm font-bold text-coffee-800 shadow-sm capitalize">
                 {item.category.replace("-", " ")}
               </div>
             </div>
 
             {/* Detail Menu */}
-            <div className="p-5 flex flex-col flex-grow">
-              <h3 className="text-xl font-bold text-coffee-900 mb-2">
+            <div className="p-3 md:p-5 flex flex-col flex-grow">
+              <h3 className="text-sm md:text-xl font-bold text-coffee-900 mb-1 md:mb-2">
                 {item.name}
               </h3>
-              <p className="text-sm text-gray-500 mb-4 flex-grow line-clamp-2">
+              <p className="text-xs md:text-sm text-gray-500 mb-2 md:mb-4 flex-grow line-clamp-2">
                 {item.description ||
                   "Dibuat dengan bahan pilihan terbaik untuk Anda."}
               </p>
-              <div className="flex justify-between items-center mt-auto border-t border-gray-100 pt-4">
-                <span className="text-lg font-bold text-coffee-700">
+              <div className="flex justify-between items-center mt-auto border-t border-gray-100 pt-2 md:pt-4 gap-2">
+                <span className="text-sm md:text-lg font-bold text-coffee-700">
                   Rp {item.price.toLocaleString("id-ID")}
                 </span>
                 <Link
                   to="/order"
-                  className="text-xs font-bold bg-coffee-50 text-coffee-600 px-4 py-2 rounded-full hover:bg-coffee-500 hover:text-white transition"
+                  className="text-xs font-bold bg-coffee-50 text-coffee-600 px-3 py-1.5 md:px-4 md:py-2 rounded-full hover:bg-coffee-500 hover:text-white transition"
                 >
                   + Pesan
                 </Link>
