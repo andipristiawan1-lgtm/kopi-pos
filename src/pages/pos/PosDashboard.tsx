@@ -72,9 +72,9 @@ export default function PosDashboard() {
       .then((data) => {
         if (data.data) {
           setStoreProfile({
-            name: data.data.store_name || "HOTEL BELITANG",
-            address: data.data.address || "Jl. Raya Belitang No. 123",
-            phone: data.data.wa_admin || "0812-3456-7890",
+            name: data.data.store_name || "Warung Kopi",
+            address: data.data.store_address || "",
+            phone: data.data.wa_admin || "",
           });
         }
       })

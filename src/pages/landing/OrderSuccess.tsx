@@ -69,7 +69,7 @@ export default function OrderSuccess() {
 
   const sendToWhatsApp = () => {
     if (!waNumber) return alert("Nomor WA Admin belum diatur.");
-    let message = `*PESANAN BARU - WARUNG KOPI*\n\nNo. Pesanan: *${orderNumber}*\n`;
+    let message = `*PESANAN BARU - ${(settings?.store_name || "Warung Kopi").toUpperCase()}*\n\nNo. Pesanan: *${orderNumber}*\n`;
     if (orderData) {
       message += `Nama: ${orderData.customer_name}\nTipe: ${
         orderData.order_type === "dine_in"
