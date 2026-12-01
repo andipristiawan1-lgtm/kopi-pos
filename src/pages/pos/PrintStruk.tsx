@@ -149,6 +149,14 @@ function buildReceipt(order: any, store: Required<StoreProfile>): unknown[] {
   }
 
   b.push({ type: "row", left: "Pelanggan", right: order.customer_name || "-" });
+  if (order.customer_phone) {
+    b.push({ type: "row", left: "No. HP", right: order.customer_phone });
+  }
+  b.push({
+    type: "row",
+    left: "Metode",
+    right: (order.payment_method || "-").toUpperCase(),
+  });
   b.push({
     type: "row",
     left: "Status",
@@ -378,6 +386,20 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
               <div className="flex justify-between">
                 <span>Pelanggan</span>
                 <span>{order.customer_name}</span>
+              </div>
+
+              {order.customer_phone && (
+                <div className="flex justify-between">
+                  <span>No. HP</span>
+                  <span>{order.customer_phone}</span>
+                </div>
+              )}
+
+              <div className="flex justify-between">
+                <span>Metode</span>
+                <span className="font-bold uppercase">
+                  {order.payment_method || "-"}
+                </span>
               </div>
 
               <div className="flex justify-between font-bold pt-2 border-t mt-2">

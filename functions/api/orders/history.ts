@@ -17,8 +17,9 @@ export const onRequestGet: PagesFunction<{ DB: D1Database }> = async (
     const bindings: any[] = [];
 
     if (search) {
-      whereClause += " AND (order_number LIKE ? OR customer_name LIKE ?)";
-      bindings.push(`%${search}%`, `%${search}%`);
+      whereClause +=
+        " AND (order_number LIKE ? OR customer_name LIKE ? OR customer_phone LIKE ?)";
+      bindings.push(`%${search}%`, `%${search}%`, `%${search}%`);
     }
 
     if (status !== "all") {
@@ -26,10 +27,17 @@ export const onRequestGet: PagesFunction<{ DB: D1Database }> = async (
       bindings.push(status);
     }
 
+    // Filter tanggal boleh satu sisi saja (dari / sampai)
+    // Input date dari frontend: YYYY-MM-DD
     if (startDate && endDate) {
-      // Asumsi input date dari frontend formatnya YYYY-MM-DD
       whereClause += " AND date(created_at, 'unixepoch') BETWEEN ? AND ?";
       bindings.push(startDate, endDate);
+    } else if (startDate) {
+      whereClause += " AND date(created_at, 'unixepoch') >= ?";
+      bindings.push(startDate);
+    } else if (endDate) {
+      whereClause += " AND date(created_at, 'unixepoch') <= ?";
+      bindings.push(endDate);
     }
 
     // 1. Hitung Total Data (untuk Pagination)
@@ -40,12 +48,14 @@ export const onRequestGet: PagesFunction<{ DB: D1Database }> = async (
     const totalItems = countResult?.total || 0;
     const totalPages = Math.ceil(totalItems / limit);
 
-    // 2. Ambil Data (dengan join items)
+    // 2. Ambil Data (dengan join items — termasuk harga saat order & subtotal)
     const dataQuery = `
       SELECT o.*, 
         (SELECT json_group_array(json_object(
           'name', oi.menu_item_name, 
-          'quantity', oi.quantity
+          'quantity', oi.quantity,
+          'price', oi.price_at_time,
+          'subtotal', oi.subtotal
         )) FROM order_items oi WHERE oi.order_id = o.id) as items
       FROM orders o 
       ${whereClause} 
