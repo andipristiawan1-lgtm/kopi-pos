@@ -121,6 +121,7 @@ export default function PosDashboard() {
       const hay = [
         o.order_number,
         o.customer_name || "",
+        o.customer_phone || "",
         o.table_number || "",
         ...o.items.map((i) => i.name),
       ].join(" ").toLowerCase();
@@ -233,7 +234,8 @@ export default function PosDashboard() {
             <span className="col-span-2">No. Pesanan</span>
             <span className="col-span-2">Pelanggan</span>
             <span className="col-span-2">Tipe</span>
-            <span className="col-span-3">Item</span>
+            <span className="col-span-2">Item</span>
+            <span className="col-span-1 text-center">Status</span>
             <span className="col-span-1 text-right">Total</span>
             <span className="col-span-1 text-center">Bayar</span>
             <span className="col-span-1 text-right">Aksi</span>
@@ -318,8 +320,21 @@ export default function PosDashboard() {
               </div>
 
               {/* Item ringkas */}
-              <div className="hidden md:block col-span-3 text-xs text-gray-500 truncate">
+              <div className="hidden md:block col-span-2 text-xs text-gray-500 truncate">
                 {order.items.map((i) => `${i.quantity}x ${i.name}`).join(", ")}
+              </div>
+
+              {/* Status badge */}
+              <div className="hidden md:flex col-span-1 justify-center">
+                <span
+                  className={`text-[10px] font-bold px-2 py-1 rounded uppercase ${
+                    order.status === "pending" ? "bg-red-100 text-red-700" :
+                    order.status === "preparing" ? "bg-yellow-100 text-yellow-700" :
+                    order.status === "ready" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"
+                  }`}
+                >
+                  {order.status}
+                </span>
               </div>
 
               {/* Total */}
