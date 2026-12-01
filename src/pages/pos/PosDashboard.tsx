@@ -40,6 +40,7 @@ export default function PosDashboard() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
   const [paymentFilter, setPaymentFilter] = useState("all");
+  const [paidFilter, setPaidFilter] = useState("all");
   const [page, setPage] = useState(1);
   const PER_PAGE = 9;
 
@@ -115,6 +116,7 @@ export default function PosDashboard() {
     if (statusFilter !== "all" && o.status !== statusFilter) return false;
     if (typeFilter !== "all" && o.order_type !== typeFilter) return false;
     if (paymentFilter !== "all" && o.payment_method !== paymentFilter) return false;
+    if (paidFilter !== "all" && (paidFilter === "paid") !== o.is_paid) return false;
     if (q) {
       const hay = [
         o.order_number,
@@ -229,6 +231,26 @@ export default function PosDashboard() {
                 onClick={() => { setPaymentFilter(s.v); setPage(1); }}
                 className={`text-xs font-bold px-3 py-1.5 rounded-full transition ${
                   paymentFilter === s.v ? "bg-emerald-600 text-white shadow" : "bg-emerald-50 text-emerald-600 hover:bg-emerald-100"
+                }`}
+              >
+                {s.l}
+              </button>
+            ))}
+          </div>
+
+          {/* Kategori Status Bayar */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs font-bold text-gray-400 uppercase mr-1">Lunas</span>
+            {[
+              { v: "all", l: "Semua" },
+              { v: "paid", l: "Sudah Bayar" },
+              { v: "unpaid", l: "Belum Bayar" },
+            ].map((s) => (
+              <button
+                key={s.v}
+                onClick={() => { setPaidFilter(s.v); setPage(1); }}
+                className={`text-xs font-bold px-3 py-1.5 rounded-full transition ${
+                  paidFilter === s.v ? "bg-rose-600 text-white shadow" : "bg-rose-50 text-rose-600 hover:bg-rose-100"
                 }`}
               >
                 {s.l}
