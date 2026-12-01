@@ -48,7 +48,14 @@ export default function KitchenDisplay() {
   const [error, setError] = useState("");
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [previousPendingCount, setPreviousPendingCount] = useState(0);
-  const [selectedReadyItems, setSelectedReadyItems] = useState<number[]>([]);
+  const [selectedByOrder, setSelectedByOrder] = useState<Record<number, number[]>>({});
+
+  const setSelectedItems = (orderId: number, updater: (current: number[]) => number[]) => {
+    setSelectedByOrder((current) => ({
+      ...current,
+      [orderId]: updater(current[orderId] || []),
+    }));
+  };
 
   const fetchOrders = async (playNotification = false) => {
     const apiUrl = import.meta.env.DEV
@@ -121,6 +128,8 @@ export default function KitchenDisplay() {
   };
 
   const serveReadyItems = async (orderId: number) => {
+    const itemIds = selectedByOrder[orderId] || [];
+    if (itemIds.length === 0) return;
     setUpdatingId(orderId);
     setError("");
 
@@ -132,11 +141,15 @@ export default function KitchenDisplay() {
       const res = await fetch(apiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ itemIds: selectedReadyItems }),
+        body: JSON.stringify({ itemIds }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) throw new Error(data?.error || "Gagal menyerahkan pesanan");
-      setSelectedReadyItems([]);
+      setSelectedByOrder((current) => {
+        const next = { ...current };
+        delete next[orderId];
+        return next;
+      });
       await fetchOrders(false);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Gagal menyerahkan pesanan");
@@ -145,8 +158,8 @@ export default function KitchenDisplay() {
     }
   };
 
-  const toggleReadyItem = (itemId: number) => {
-    setSelectedReadyItems((current) =>
+  const toggleReadyItem = (orderId: number, itemId: number) => {
+    setSelectedItems(orderId, (current) =>
       current.includes(itemId)
         ? current.filter((id) => id !== itemId)
         : [...current, itemId],
@@ -232,11 +245,11 @@ export default function KitchenDisplay() {
                                 {item.kitchen_status === "ready" ? (
                                   <button
                                     type="button"
-                                    onClick={() => toggleReadyItem(item.id)}
-                                    className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center font-black border ${selectedReadyItems.includes(item.id) ? "bg-green-600 text-white border-green-600" : "bg-white text-slate-400 border-slate-300"}`}
+                                    onClick={() => toggleReadyItem(order.id, item.id)}
+                                    className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center font-black border ${(selectedByOrder[order.id] || []).includes(item.id) ? "bg-green-600 text-white border-green-600" : "bg-white text-slate-400 border-slate-300"}`}
                                     aria-label={`Pilih ${item.name}`}
                                   >
-                                    {selectedReadyItems.includes(item.id) ? "✓" : item.quantity}
+                                    {(selectedByOrder[order.id] || []).includes(item.id) ? "✓" : item.quantity}
                                   </button>
                                 ) : (
                                   <span className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center font-black ${item.is_additional ? "bg-red-600 text-white" : "bg-coffee-100 text-coffee-900"}`}>{item.quantity}×</span>
@@ -292,7 +305,7 @@ export default function KitchenDisplay() {
                                   const readyIds = order.items
                                     .filter((item) => item.kitchen_status === "ready")
                                     .map((item) => item.id);
-                                  setSelectedReadyItems(readyIds);
+                                  setSelectedItems(order.id, () => readyIds);
                                 }}
                                 className="w-full h-9 rounded-lg bg-white border border-green-200 text-green-700 text-sm font-bold"
                               >
@@ -301,12 +314,12 @@ export default function KitchenDisplay() {
                               <button
                                 type="button"
                                 onClick={() => serveReadyItems(order.id)}
-                                disabled={updatingId === order.id || selectedReadyItems.length === 0}
+                                disabled={updatingId === order.id || (selectedByOrder[order.id] || []).length === 0}
                                 className="w-full h-12 rounded-lg bg-green-600 hover:bg-green-700 text-white font-black disabled:opacity-50"
                               >
                                 {updatingId === order.id
                                   ? "Memproses..."
-                                  : `Serahkan ${selectedReadyItems.length > 0 ? `${selectedReadyItems.length} Item Terpilih` : "Item Terpilih"}`}
+                                  : `Serahkan ${(selectedByOrder[order.id] || []).length > 0 ? `${(selectedByOrder[order.id] || []).length} Item Terpilih` : "Item Terpilih"}`}
                               </button>
                             </div>
                           )}

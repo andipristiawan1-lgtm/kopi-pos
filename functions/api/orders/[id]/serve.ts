@@ -23,18 +23,6 @@ export const onRequestPost: PagesFunction<{ DB: D1Database }> = async (
       return Response.json({ error: "Pesanan sudah selesai atau dibatalkan" }, { status: 409 });
     }
 
-    const remaining = await context.env.DB.prepare(
-      "SELECT COUNT(*) AS total FROM order_items WHERE order_id = ? AND kitchen_status != 'served'",
-    )
-      .bind(id)
-      .first<{ total: number }>();
-
-    const servedCount = await context.env.DB.prepare(
-      "SELECT COUNT(*) AS total FROM order_items WHERE order_id = ? AND kitchen_status = 'served'",
-    )
-      .bind(id)
-      .first<{ total: number }>();
-
     if (itemIds) {
       if (itemIds.length === 0) {
         return Response.json({ error: "Pilih minimal satu item yang siap" }, { status: 400 });
@@ -54,6 +42,21 @@ export const onRequestPost: PagesFunction<{ DB: D1Database }> = async (
         .bind(now, id)
         .run();
     }
+
+    // Hitung SETELAH update — nilai pra-update membuat pesanan terakhir
+    // tidak pernah terdeteksi habis, sehingga status 'completed' tidak
+    // pernah tereksekusi.
+    const remaining = await context.env.DB.prepare(
+      "SELECT COUNT(*) AS total FROM order_items WHERE order_id = ? AND kitchen_status != 'served'",
+    )
+      .bind(id)
+      .first<{ total: number }>();
+
+    const servedCount = await context.env.DB.prepare(
+      "SELECT COUNT(*) AS total FROM order_items WHERE order_id = ? AND kitchen_status = 'served'",
+    )
+      .bind(id)
+      .first<{ total: number }>();
 
     if ((remaining?.total || 0) === 0) {
       await context.env.DB.prepare(
