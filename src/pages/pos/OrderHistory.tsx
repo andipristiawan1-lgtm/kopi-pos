@@ -184,7 +184,7 @@ export default function OrderHistory() {
                 <th className="p-4 font-bold">Total</th>
                 <th className="p-4 font-bold">Status</th>
                 <th className="p-4 font-bold">Bayar</th>
-                <th className="p-4 font-bold text-center">Aksi</th>
+                <th className="p-4 font-bold text-center">Aksi </th>
               </tr>
             </thead>
             <tbody>
