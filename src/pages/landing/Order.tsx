@@ -20,6 +20,9 @@ export default function Order() {
   const [settings, setSettings] = useState<any>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [activeCategory, setActiveCategory] = useState("Semua");
+  const [sortBy, setSortBy] = useState<"default" | "price_asc" | "price_desc" | "name">("default");
 
   const [availableTables, setAvailableTables] = useState<any[]>([]);
 
@@ -72,6 +75,21 @@ export default function Order() {
     0,
   );
 
+  // === FILTER + SORT PIPELINE (tampilan menu) ===
+  const categories = [
+    "Semua",
+    ...Array.from(new Set(menu.map((item) => item.category))),
+  ];
+  const q = search.trim().toLowerCase();
+  const visibleMenu = menu
+    .filter((item) => activeCategory === "Semua" || item.category === activeCategory)
+    .filter((item) =>
+      q ? (item.name + " " + (item.category || "")).toLowerCase().includes(q) : true
+    );
+  if (sortBy === "price_asc") visibleMenu.sort((a, b) => a.price - b.price);
+  else if (sortBy === "price_desc") visibleMenu.sort((a, b) => b.price - a.price);
+  else if (sortBy === "name") visibleMenu.sort((a, b) => a.name.localeCompare(b.name));
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (cart.length === 0) return setError("Keranjang masih kosong.");
@@ -122,14 +140,63 @@ export default function Order() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 grid md:grid-cols-3 gap-8">
       <div className="md:col-span-2">
-        <h1 className="text-3xl font-bold text-coffee-900 mb-6">Pesan Menu</h1>
-        <div className="grid sm:grid-cols-2 gap-4">
-          {menu.map((item) => (
+        <h1 className="text-2xl md:text-3xl font-bold text-coffee-900 mb-4">Pesan Menu</h1>
+
+        {/* Pencarian */}
+        <div className="relative mb-3">
+          <svg className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari menu…"
+            className="w-full pl-10 pr-4 py-2.5 border border-coffee-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-coffee-300 bg-white"
+          />
+        </div>
+
+        {/* Kategori sticky + urutan */}
+        <div className="sticky top-[64px] z-30 -mx-4 px-4 py-3 mb-6 bg-coffee-50/95 backdrop-blur-sm border-b border-coffee-100">
+          <div className="flex items-center gap-2">
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide flex-1">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setActiveCategory(cat)}
+                  className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-sm font-bold capitalize transition-all duration-200 ${
+                    activeCategory === cat
+                      ? "bg-coffee-700 text-white shadow-lg ring-2 ring-coffee-300"
+                      : "bg-white text-gray-600 border border-gray-200 hover:border-coffee-500 hover:text-coffee-600"
+                  }`}
+                >
+                  {cat.replace("-", " ")}
+                </button>
+              ))}
+            </div>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+              className="shrink-0 text-xs font-bold text-coffee-700 bg-white border border-coffee-200 rounded-full px-3 py-2 focus:outline-none"
+              aria-label="Urutkan menu"
+            >
+              <option value="default">Terbaru</option>
+              <option value="price_asc">Harga ↑</option>
+              <option value="price_desc">Harga ↓</option>
+              <option value="name">Nama A-Z</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Grid Menu — 2 kolom di HP */}
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+          {visibleMenu.map((item) => (
             <div
               key={item.id}
               className="bg-white rounded-xl shadow-sm border border-coffee-100 overflow-hidden flex flex-col group"
             >
-              <div className="h-36 w-full bg-coffee-50 overflow-hidden relative">
+              <div className="h-28 md:h-36 w-full bg-coffee-50 overflow-hidden relative">
                 {item.imageUrl || settings?.menu_fallback_image_url ? (
                   <img
                     src={item.imageUrl || settings?.menu_fallback_image_url}
@@ -158,6 +225,14 @@ export default function Order() {
             </div>
           ))}
         </div>
+
+        {visibleMenu.length === 0 && (
+          <div className="text-center py-16 text-gray-500">
+            {menu.length === 0
+              ? "Menu belum tersedia."
+              : "Tidak ada menu yang cocok dengan pencarian/filter."}
+          </div>
+        )}
       </div>
 
       <div className="bg-white p-6 rounded-xl shadow-lg border border-coffee-100 h-fit sticky top-24">
