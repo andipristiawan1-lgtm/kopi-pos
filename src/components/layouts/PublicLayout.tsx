@@ -60,7 +60,7 @@ export default function PublicLayout() {
                 className="h-9 w-9 rounded-full object-cover"
               />
             ) : (
-              <span>☕</span>
+              <span></span>
             )}
             <span>{storeName}</span>
           </Link>
