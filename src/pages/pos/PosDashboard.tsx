@@ -276,7 +276,7 @@ export default function PosDashboard() {
         </div>
       ) : (
         <div className="bg-white rounded-xl shadow-md border border-coffee-100 overflow-hidden">
-          <div className="hidden md:grid grid-cols-12 gap-2 px-4 py-3 bg-coffee-50 border-b border-coffee-100 text-[11px] font-bold uppercase text-gray-400">
+          <div className="hidden md:grid grid-cols-12 gap-2 px-4 py-3 bg-coffee-50 border-b-2 border-coffee-200 text-[11px] font-bold uppercase text-gray-400 tracking-wide">
             <span className="col-span-2">No. Pesanan</span>
             <span className="col-span-2">Pelanggan</span>
             <span className="col-span-2">Tipe</span>
@@ -290,33 +290,59 @@ export default function PosDashboard() {
             <div
               key={order.id}
               onClick={() => setDetailOrder(order)}
-              className={`grid grid-cols-2 md:grid-cols-12 gap-2 px-4 py-3 border-b border-coffee-50 last:border-b-0 items-center cursor-pointer hover:bg-coffee-50/60 transition border-l-4 ${
+              className={`grid grid-cols-2 md:grid-cols-12 gap-2 px-4 py-3.5 border-b-2 border-coffee-50 last:border-b-0 items-center cursor-pointer hover:bg-coffee-50/60 transition border-l-4 ${
                 order.status === "pending" ? "border-l-red-500" :
                 order.status === "preparing" ? "border-l-yellow-500" :
                 order.status === "ready" ? "border-l-blue-500" : "border-l-green-500"
               }`}
             >
               {/* No + waktu + status (mobile) */}
-              <div className="col-span-2 md:col-span-2 flex items-center gap-2 md:block">
-                <div>
+              <div className="col-span-2 md:col-span-2 md:block">
+                <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-mono font-bold text-sm text-coffee-900">
                     {order.order_number}
                   </span>
-                  <p className="text-[11px] text-gray-500 hidden md:block">
-                    {new Date(order.created_at * 1000).toLocaleString("id-ID", {
-                      day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
-                    })}
-                  </p>
+                  {/* Badge tipe di mobile: take_away/hotel/booking */}
+                  {order.order_type === "take_away" && (
+                    <span className="md:hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                      Take-away
+                    </span>
+                  )}
+                  {order.order_type === "hotel" && (
+                    <span className="md:hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">
+                      Kamar
+                    </span>
+                  )}
+                  {/* Badge Meja — dine_in/booking dengan nomor meja */}
+                  {order.order_type !== "take_away" && order.order_type !== "hotel" && order.table_number && (
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-coffee-100 text-coffee-800 border border-coffee-200">
+                      🪑 Meja {order.table_number}
+                    </span>
+                  )}
+                  <span
+                    className={`md:hidden text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
+                      order.status === "pending" ? "bg-red-100 text-red-700" :
+                      order.status === "preparing" ? "bg-yellow-100 text-yellow-700" :
+                      order.status === "ready" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"
+                    }`}
+                  >
+                    {order.status}
+                  </span>
                 </div>
-                <span
-                  className={`md:hidden text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
-                    order.status === "pending" ? "bg-red-100 text-red-700" :
-                    order.status === "preparing" ? "bg-yellow-100 text-yellow-700" :
-                    order.status === "ready" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"
-                  }`}
-                >
-                  {order.status}
-                </span>
+                <p className="text-[11px] text-gray-500 hidden md:block">
+                  {new Date(order.created_at * 1000).toLocaleString("id-ID", {
+                    day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+                  })}
+                </p>
+                {/* Mobile: pelanggan + total */}
+                <div className="md:hidden flex items-center justify-between mt-1">
+                  <span className="text-[11px] text-gray-500 truncate">
+                    {order.customer_name || (order.order_type === "take_away" ? "Take-away" : "")}
+                  </span>
+                  <span className="text-sm font-bold text-coffee-900 ml-2 whitespace-nowrap">
+                    Rp {order.total_amount.toLocaleString("id-ID")}
+                  </span>
+                </div>
               </div>
 
               {/* Pelanggan */}
