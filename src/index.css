@@ -5,6 +5,7 @@
 body {
   @apply bg-coffee-50 text-coffee-900;
   font-family: system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
 }
 
 @media print {

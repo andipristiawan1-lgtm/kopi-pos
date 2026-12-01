@@ -194,7 +194,7 @@ export default function Order() {
           {visibleMenu.map((item) => (
             <div
               key={item.id}
-              className="bg-white rounded-xl shadow-sm border border-coffee-100 overflow-hidden flex flex-col group"
+              className="bg-white rounded-xl shadow-sm border border-coffee-100 overflow-hidden flex flex-col group min-w-0"
             >
               <div className="h-28 md:h-36 w-full bg-coffee-50 overflow-hidden relative">
                 {item.imageUrl || settings?.menu_fallback_image_url ? (
@@ -212,8 +212,8 @@ export default function Order() {
                   Rp {item.price.toLocaleString("id-ID")}
                 </span>
               </div>
-              <div className="p-3 flex justify-between items-center gap-2">
-                <h3 className="font-bold text-coffee-900 text-sm leading-snug">{item.name}</h3>
+              <div className="p-3 flex justify-between items-center gap-2 min-w-0">
+                <h3 className="font-bold text-coffee-900 text-sm leading-snug break-words min-w-0">{item.name}</h3>
                 <button
                   onClick={() => addToCart(item)}
                   className="bg-coffee-100 text-coffee-700 w-9 h-9 shrink-0 rounded-full font-bold text-lg hover:bg-coffee-500 hover:text-white transition"
