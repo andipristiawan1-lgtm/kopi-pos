@@ -31,6 +31,7 @@ export default function PosDashboard() {
   const [loading, setLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [addMenuOrderId, setAddMenuOrderId] = useState<number | null>(null);
+  const [detailOrder, setDetailOrder] = useState<Order | null>(null);
   const [isNewOrderOpen, setIsNewOrderOpen] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
   const [storeProfile, setStoreProfile] = useState<{ name: string; address: string; phone: string } | null>(null);
@@ -274,33 +275,41 @@ export default function PosDashboard() {
             : "Tidak ada pesanan yang cocok dengan filter."}
         </div>
       ) : (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="bg-white rounded-xl shadow-md border border-coffee-100 overflow-hidden">
+          <div className="hidden md:grid grid-cols-12 gap-2 px-4 py-3 bg-coffee-50 border-b border-coffee-100 text-[11px] font-bold uppercase text-gray-400">
+            <span className="col-span-2">No. Pesanan</span>
+            <span className="col-span-2">Pelanggan</span>
+            <span className="col-span-2">Tipe</span>
+            <span className="col-span-3">Item</span>
+            <span className="col-span-1 text-right">Total</span>
+            <span className="col-span-1 text-center">Bayar</span>
+            <span className="col-span-1 text-right">Aksi</span>
+          </div>
+
           {paged.map((order) => (
             <div
               key={order.id}
-              className={`bg-white rounded-xl shadow-md border-t-4 p-5 flex flex-col ${
-                order.status === "pending" ? "border-red-500" :
-                order.status === "preparing" ? "border-yellow-500" :
-                order.status === "ready" ? "border-blue-500" : "border-green-500"
+              onClick={() => setDetailOrder(order)}
+              className={`grid grid-cols-2 md:grid-cols-12 gap-2 px-4 py-3 border-b border-coffee-50 last:border-b-0 items-center cursor-pointer hover:bg-coffee-50/60 transition border-l-4 ${
+                order.status === "pending" ? "border-l-red-500" :
+                order.status === "preparing" ? "border-l-yellow-500" :
+                order.status === "ready" ? "border-l-blue-500" : "border-l-green-500"
               }`}
             >
-              <div className="flex justify-between items-start mb-2">
+              {/* No + waktu + status (mobile) */}
+              <div className="col-span-2 md:col-span-2 flex items-center gap-2 md:block">
                 <div>
-                  <span className="font-mono font-bold text-lg text-coffee-900">
+                  <span className="font-mono font-bold text-sm text-coffee-900">
                     {order.order_number}
                   </span>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-[11px] text-gray-500 hidden md:block">
                     {new Date(order.created_at * 1000).toLocaleString("id-ID", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
+                      day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
                     })}
                   </p>
                 </div>
                 <span
-                  className={`text-xs font-bold px-2 py-1 rounded uppercase ${
+                  className={`md:hidden text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
                     order.status === "pending" ? "bg-red-100 text-red-700" :
                     order.status === "preparing" ? "bg-yellow-100 text-yellow-700" :
                     order.status === "ready" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"
@@ -310,107 +319,65 @@ export default function PosDashboard() {
                 </span>
               </div>
 
-              <div className="bg-coffee-50 p-3 rounded-lg mb-4 text-sm my-2 flex-grow">
-                <p className="font-bold text-coffee-900 mb-1">
-                  {order.order_type === "dine_in" && `Dine-in (Meja ${order.table_number})`}
-                  {order.order_type === "take_away" && "Take-away"}
-                  {order.order_type === "booking" && `Booking Meja ${order.table_number}`}
-                  {order.order_type === "hotel" && "Reservasi Kamar"}
-                </p>
-                <p className="text-gray-600 mb-2">
-                  Oleh: {order.customer_name}
-                </p>
-
-                <ul className="space-y-1 mb-3">
-                  {order.items.map((item, idx) => (
-                    <li key={idx} className="flex justify-between text-coffee-800 text-xs">
-                      <span>{item.quantity}x {item.name}</span>
-                      <span className="text-gray-500">
-                        {item.quantity > 1 && `@${item.price_at_time.toLocaleString("id-ID")}`}
-                        <span className="font-medium text-coffee-900 ml-2">
-                          {item.subtotal.toLocaleString("id-ID")}
-                        </span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="border-t border-coffee-200 pt-2 flex justify-between text-xs">
-                  <span className="text-gray-500">Metode:</span>
-                  <span className="font-bold uppercase text-coffee-700">
-                    {order.payment_method}
-                  </span>
-                </div>
+              {/* Pelanggan */}
+              <div className="hidden md:block col-span-2 text-sm text-gray-700 truncate">
+                {order.customer_name || "-"}
               </div>
 
-              <div className="flex flex-col border-t pt-4 mt-auto gap-3">
-                <div className="flex justify-between items-center">
-                  <span className="font-bold text-coffee-900">
-                    Rp {order.total_amount.toLocaleString("id-ID")}
-                  </span>
-                  <span
-                    className={`text-xs font-bold px-2 py-1 rounded ${
-                      order.is_paid ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
-                    }`}
-                  >
-                    {order.is_paid ? "✓ Lunas" : "Belum Bayar"}
-                  </span>
-                </div>
+              {/* Tipe */}
+              <div className="hidden md:block col-span-2 text-sm text-gray-700 truncate">
+                {order.order_type === "dine_in" && `Dine-in (Meja ${order.table_number})`}
+                {order.order_type === "take_away" && "Take-away"}
+                {order.order_type === "booking" && `Booking Meja ${order.table_number}`}
+                {order.order_type === "hotel" && "Reservasi Kamar"}
+              </div>
 
-                <div className="flex gap-2 w-full mt-1">
-                  <button
-                    onClick={() => setAddMenuOrderId(order.id)}
-                    className="bg-indigo-50 text-indigo-600 px-3 py-2 rounded text-sm font-bold hover:bg-indigo-100 flex-1"
-                  >
-                    + Menu
-                  </button>
-                  <button
-                    onClick={() => setSelectedOrder(order)}
-                    className="bg-gray-100 text-gray-700 px-3 py-2 rounded text-sm font-bold hover:bg-gray-200 flex-1"
-                  >
-                    Struk
-                  </button>
-                  {!order.is_paid && (
-                    <button
-                      onClick={() => markAsPaid(order.id)}
-                      className="bg-blue-500 text-white px-3 py-2 rounded text-sm font-bold hover:bg-blue-600 flex-1"
-                    >
-                      Bayar
-                    </button>
-                  )}
-                </div>
+              {/* Item ringkas */}
+              <div className="hidden md:block col-span-3 text-xs text-gray-500 truncate">
+                {order.items.map((i) => `${i.quantity}x ${i.name}`).join(", ")}
+              </div>
 
-                <div className="flex gap-2 w-full">
-                  {order.status === "pending" ? (
-                    <button
-                      onClick={() => updateStatus(order.id, "preparing")}
-                      className="bg-red-500 text-white w-full py-2 rounded text-sm font-bold hover:bg-red-600"
-                    >
-                      Proses
-                    </button>
-                  ) : order.status === "preparing" ? (
-                    <button
-                      onClick={() => updateStatus(order.id, "ready")}
-                      className="bg-amber-500 text-slate-950 w-full py-2 rounded text-sm font-bold hover:bg-amber-600"
-                    >
-                      Pesanan Siap
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => updateStatus(order.id, "completed")}
-                      className="bg-green-500 text-white w-full py-2 rounded text-sm font-bold hover:bg-green-600"
-                    >
-                      Selesai / Antar
-                    </button>
-                  )}
-                </div>
+              {/* Total */}
+              <div className="hidden md:block col-span-1 text-sm font-bold text-coffee-900 text-right">
+                Rp {order.total_amount.toLocaleString("id-ID")}
+              </div>
+
+              {/* Bayar badge */}
+              <div className="hidden md:flex col-span-1 justify-center">
+                <span
+                  className={`text-[10px] font-bold px-2 py-1 rounded ${
+                    order.is_paid ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+                  }`}
+                >
+                  {order.is_paid ? "✓ Lunas" : "Belum"}
+                </span>
+              </div>
+
+              {/* Aksi cepat (stop propagation agar tidak buka detil) */}
+              <div className="col-span-2 md:col-span-1 flex md:justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+                {!order.is_paid && (
+                  <button
+                    onClick={() => markAsPaid(order.id)}
+                    className="bg-blue-500 text-white px-3 py-1.5 rounded text-xs font-bold hover:bg-blue-600"
+                    title="Tandai lunas"
+                  >
+                    Bayar
+                  </button>
+                )}
+                <button
+                  onClick={() => setDetailOrder(order)}
+                  className="bg-gray-100 text-gray-700 px-3 py-1.5 rounded text-xs font-bold hover:bg-gray-200 md:hidden"
+                >
+                  Detil
+                </button>
+                <span className="hidden md:inline text-gray-400 text-xs self-center">👁</span>
               </div>
             </div>
           ))}
 
           {/* PAGINATION */}
           {totalPages > 1 && (
-            <div className="col-span-full flex items-center justify-center gap-2 mt-2">
+            <div className="flex items-center justify-center gap-2 py-4">
               <button
                 onClick={() => setPage(Math.max(1, safePage - 1))}
                 disabled={safePage === 1}
@@ -443,7 +410,152 @@ export default function PosDashboard() {
         </div>
       )}
 
-      {/* MODAL & TOAST */}
+      {/* MODAL DETIL — tampilan card lama */}
+      {detailOrder && (
+        <div
+          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          onClick={() => setDetailOrder(null)}
+        >
+          <div
+            className="bg-white rounded-xl shadow-xl w-full max-w-sm max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className={`p-5 pb-3 border-t-4 rounded-t-xl ${
+              detailOrder.status === "pending" ? "border-red-500" :
+              detailOrder.status === "preparing" ? "border-yellow-500" :
+              detailOrder.status === "ready" ? "border-blue-500" : "border-green-500"
+            }`}>
+              <div className="flex justify-between items-start">
+                <div>
+                  <span className="font-mono font-bold text-lg text-coffee-900">
+                    {detailOrder.order_number}
+                  </span>
+                  <p className="text-xs text-gray-500">
+                    {new Date(detailOrder.created_at * 1000).toLocaleString("id-ID", {
+                      day: "numeric", month: "short", year: "numeric",
+                      hour: "2-digit", minute: "2-digit",
+                    })}
+                  </p>
+                </div>
+                <span
+                  className={`text-xs font-bold px-2 py-1 rounded uppercase ${
+                    detailOrder.status === "pending" ? "bg-red-100 text-red-700" :
+                    detailOrder.status === "preparing" ? "bg-yellow-100 text-yellow-700" :
+                    detailOrder.status === "ready" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"
+                  }`}
+                >
+                  {detailOrder.status}
+                </span>
+              </div>
+            </div>
+
+            <div className="px-5">
+              <div className="bg-coffee-50 p-3 rounded-lg mb-4 text-sm">
+                <p className="font-bold text-coffee-900 mb-1">
+                  {detailOrder.order_type === "dine_in" && `Dine-in (Meja ${detailOrder.table_number})`}
+                  {detailOrder.order_type === "take_away" && "Take-away"}
+                  {detailOrder.order_type === "booking" && `Booking Meja ${detailOrder.table_number}`}
+                  {detailOrder.order_type === "hotel" && "Reservasi Kamar"}
+                </p>
+                <p className="text-gray-600 mb-2">
+                  Oleh: {detailOrder.customer_name}
+                </p>
+                <ul className="space-y-1 mb-3">
+                  {detailOrder.items.map((item, idx) => (
+                    <li key={idx} className="flex justify-between text-coffee-800 text-xs">
+                      <span>{item.quantity}x {item.name}</span>
+                      <span className="text-gray-500">
+                        {item.quantity > 1 && `@${item.price_at_time.toLocaleString("id-ID")}`}
+                        <span className="font-medium text-coffee-900 ml-2">
+                          {item.subtotal.toLocaleString("id-ID")}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="border-t border-coffee-200 pt-2 flex justify-between text-xs">
+                  <span className="text-gray-500">Metode:</span>
+                  <span className="font-bold uppercase text-coffee-700">
+                    {detailOrder.payment_method}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex justify-between items-center pb-4">
+                <span className="font-bold text-coffee-900">
+                  Rp {detailOrder.total_amount.toLocaleString("id-ID")}
+                </span>
+                <span
+                  className={`text-xs font-bold px-2 py-1 rounded ${
+                    detailOrder.is_paid ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+                  }`}
+                >
+                  {detailOrder.is_paid ? "✓ Lunas" : "Belum Bayar"}
+                </span>
+              </div>
+            </div>
+
+            {/* TOMBOL AKSI */}
+            <div className="px-5 pb-5 flex flex-col gap-3 border-t pt-4">
+              <div className="flex gap-2 w-full">
+                <button
+                  onClick={() => { setAddMenuOrderId(detailOrder.id); setDetailOrder(null); }}
+                  className="bg-indigo-50 text-indigo-600 px-3 py-2 rounded text-sm font-bold hover:bg-indigo-100 flex-1"
+                >
+                  + Menu
+                </button>
+                <button
+                  onClick={() => { setSelectedOrder(detailOrder); setDetailOrder(null); }}
+                  className="bg-gray-100 text-gray-700 px-3 py-2 rounded text-sm font-bold hover:bg-gray-200 flex-1"
+                >
+                  Struk
+                </button>
+                {!detailOrder.is_paid && (
+                  <button
+                    onClick={() => { markAsPaid(detailOrder.id); setDetailOrder(null); }}
+                    className="bg-blue-500 text-white px-3 py-2 rounded text-sm font-bold hover:bg-blue-600 flex-1"
+                  >
+                    Bayar
+                  </button>
+                )}
+              </div>
+
+              <div className="flex gap-2 w-full">
+                {detailOrder.status === "pending" ? (
+                  <button
+                    onClick={() => { updateStatus(detailOrder.id, "preparing"); setDetailOrder(null); }}
+                    className="bg-red-500 text-white w-full py-2 rounded text-sm font-bold hover:bg-red-600"
+                  >
+                    Proses
+                  </button>
+                ) : detailOrder.status === "preparing" ? (
+                  <button
+                    onClick={() => { updateStatus(detailOrder.id, "ready"); setDetailOrder(null); }}
+                    className="bg-amber-500 text-slate-950 w-full py-2 rounded text-sm font-bold hover:bg-amber-600"
+                  >
+                    Pesanan Siap
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => { updateStatus(detailOrder.id, "completed"); setDetailOrder(null); }}
+                    className="bg-green-500 text-white w-full py-2 rounded text-sm font-bold hover:bg-green-600"
+                  >
+                    Selesai / Antar
+                  </button>
+                )}
+              </div>
+
+              <button
+                onClick={() => setDetailOrder(null)}
+                className="w-full py-2 rounded text-sm font-bold text-gray-500 hover:text-gray-700"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {selectedOrder && (
         <PrintStruk
           order={selectedOrder}
