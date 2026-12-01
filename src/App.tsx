@@ -5,6 +5,7 @@ import Home from "./pages/landing/Home";
 import Menu from "./pages/landing/Menu";
 import Order from "./pages/landing/Order";
 import OrderSuccess from "./pages/landing/OrderSuccess";
+import CustomerOrderHistory from "./pages/landing/CustomerOrderHistory";
 import PosDashboard from "./pages/pos/PosDashboard";
 import Login from "./pages/auth/Login";
 import RequireAuth from "./components/RequireAuth";
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="/menu" element={<Menu />} />
           <Route path="/order" element={<Order />} />
           <Route path="/order/success/:orderNumber" element={<OrderSuccess />} />
+          <Route path="/order/history" element={<CustomerOrderHistory />} />
         </Route>
 
         <Route path="/login" element={<Login />} />
