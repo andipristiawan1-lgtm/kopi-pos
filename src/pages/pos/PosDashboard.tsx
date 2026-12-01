@@ -353,24 +353,15 @@ export default function PosDashboard() {
                 </span>
               </div>
 
-              {/* Aksi cepat (stop propagation agar tidak buka detil) */}
+              {/* Aksi cepat (stop propagation agar tidak buka detil dua kali) */}
               <div className="col-span-2 md:col-span-1 flex md:justify-end gap-2" onClick={(e) => e.stopPropagation()}>
-                {!order.is_paid && (
-                  <button
-                    onClick={() => markAsPaid(order.id)}
-                    className="bg-blue-500 text-white px-3 py-1.5 rounded text-xs font-bold hover:bg-blue-600"
-                    title="Tandai lunas"
-                  >
-                    Bayar
-                  </button>
-                )}
                 <button
                   onClick={() => setDetailOrder(order)}
-                  className="bg-gray-100 text-gray-700 px-3 py-1.5 rounded text-xs font-bold hover:bg-gray-200 md:hidden"
+                  className="bg-coffee-100 text-coffee-700 px-3 py-1.5 rounded text-xs font-bold hover:bg-coffee-200"
+                  title="Lihat detail & aksi"
                 >
-                  Detil
+                  Detail
                 </button>
-                <span className="hidden md:inline text-gray-400 text-xs self-center">👁</span>
               </div>
             </div>
           ))}
