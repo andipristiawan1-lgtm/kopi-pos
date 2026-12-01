@@ -212,15 +212,22 @@ export default function Order() {
                   Rp {item.price.toLocaleString("id-ID")}
                 </span>
               </div>
-              <div className="p-3 flex justify-between items-center gap-2 min-w-0">
-                <h3 className="font-bold text-coffee-900 text-sm leading-snug break-words min-w-0">{item.name}</h3>
-                <button
-                  onClick={() => addToCart(item)}
-                  className="bg-coffee-100 text-coffee-700 w-9 h-9 shrink-0 rounded-full font-bold text-lg hover:bg-coffee-500 hover:text-white transition"
-                  aria-label={`Tambah ${item.name}`}
-                >
-                  +
-                </button>
+              <div className="p-3 flex flex-col min-w-0">
+                <h3 className="font-bold text-coffee-900 text-sm leading-snug break-words min-w-0">
+                  {item.name}
+                </h3>
+                <p className="text-[11px] text-gray-500 line-clamp-2 mt-0.5">
+                  {item.description || "Dibuat dengan bahan pilihan terbaik."}
+                </p>
+                <div className="flex justify-end mt-2">
+                  <button
+                    onClick={() => addToCart(item)}
+                    className="bg-coffee-100 text-coffee-700 w-9 h-9 rounded-full font-bold text-lg hover:bg-coffee-500 hover:text-white transition"
+                    aria-label={`Tambah ${item.name}`}
+                  >
+                    +
+                  </button>
+                </div>
               </div>
             </div>
           ))}
