@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import PrintStruk from "./PrintStruk";
 import AddOrderModal from "./AddOrderModal";
 import NewOrderModal from "./NewOrderModal";
@@ -635,7 +635,7 @@ export default function PosDashboard() {
                 {/* Tombol cepat pecahan uang */}
                 <div className="flex flex-wrap gap-2 mt-2.5">
                   {[payOrder.total_amount, 5000, 10000, 20000, 50000, 100000]
-                    .filter((v, i, arr) => i === 0 || v >= payOrder.total_amount)
+                    .filter((v, i) => i === 0 || v >= payOrder.total_amount)
                     .map((v, i) => (
                       <button
                         key={`${v}-${i}`}
