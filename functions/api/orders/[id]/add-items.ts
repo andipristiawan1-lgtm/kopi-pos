@@ -63,7 +63,7 @@ export const onRequestPost: PagesFunction<{ DB: D1Database }> = async (
     statements.push(
       context.env.DB.prepare(
         `UPDATE orders
-         SET total_amount = total_amount + ?, status = 'pending', updated_at = ?
+         SET total_amount = total_amount + ?, status = 'pending', is_paid = 0, updated_at = ?
          WHERE id = ?`,
       ).bind(additionalTotal, Math.floor(Date.now() / 1000), orderId),
     );
