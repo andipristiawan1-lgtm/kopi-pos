@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   getPrintMode,
   getPrintPaper,
@@ -291,8 +292,11 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
   const canPrint =
     isPaid && !printing && (mode === "browser" || (bridgeInstalled && printerReady));
 
-  return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+  return createPortal(
+    <div
+      id="print-portal"
+      className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50"
+    >
       {/* ---------- PRINT CSS: jalur browser (window.print) ---------- */}
       {/* Ukuran kertas mengikuti Setting Printer (58mm / 80mm).
           Metode display:none — sembunyikan SEMUA halaman, tampilkan HANYA
@@ -301,35 +305,60 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
       <style>{`
         @page { size: ${paper}mm auto; margin: 2mm; }
         @media print {
-          /* Sembunyikan semuanya KECUALI rantai print-root (modal struk) */
-          body *:not(.print-root):not(.print-root *) { display: none !important; }
-          /* Netralkan overlay modal saat print — struk harus jadi konten utama */
+          body > *:not(#print-portal) { display: none !important; }
+          body { margin: 0 !important; background: #fff !important; }
+          html, body { width: ${paper}mm !important; overflow: hidden !important; }
+          #print-portal, .print-root, #struk-preview { box-sizing: border-box !important; }
+          #print-portal {
+            position: static !important;
+            display: block !important;
+            inset: auto !important;
+            background: #fff !important;
+            padding: 0 !important;
+            margin: 0 !important;
+          }
           .print-root {
             position: static !important;
             display: block !important;
-            background: #fff !important;
-            box-shadow: none !important;
-            max-height: none !important;
             width: 100% !important;
             max-width: none !important;
-            inset: auto !important;
-            padding: 0 !important;
-            margin: 0 !important;
+            max-height: none !important;
+            box-shadow: none !important;
+            border: none !important;
+            border-radius: 0 !important;
           }
           .print-root > *:not(#struk-preview) { display: none !important; }
           #struk-preview {
             position: static !important;
+            width: 100% !important;
             max-height: none !important;
             overflow: visible !important;
             box-shadow: none !important;
             border: none !important;
-            padding: 8px !important;
-            width: 100% !important;
+            border-radius: 0 !important;
             background: #fff !important;
+          }
+          /* Pengunci lebar konten struk: teks kanan (harga) tidak terpotong.
+             margin-left negatif 1pt — teks kiri merapat ke tepi kertas. */
+          #struk-preview .font-mono > div,
+          #struk-preview .font-mono p {
+            width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+            margin-left: -1pt !important;
+            padding-left: 0 !important;
+            padding-right: 2mm !important;
+          }
+          /* Garis pemisah putus-putus: otomatis pas selebar kertas,
+             tanpa hardcode karakter "-" yang bisa kepanjangan. */
+          #struk-preview .struk-divider {
+            border-top: 1px dashed #000 !important;
+            margin: 4px 0 !important;
           }
           #struk-preview * {
             visibility: visible !important;
             color: #000 !important;
+            background: transparent !important;
           }
         }
       `}</style>
@@ -400,7 +429,7 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
               <h2 className="font-bold text-lg uppercase">{resolved.name}</h2>
               <p>{resolved.address}</p>
               <p>Telp: {resolved.phone}</p>
-              <p className="mt-2">--------------------------------</p>
+              <div className="mt-2 struk-divider"></div>
             </div>
 
             <div className="mb-2 space-y-1">
@@ -481,7 +510,7 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
               </div>
             </div>
 
-            <p className="mb-2">--------------------------------</p>
+            <div className="mb-2 struk-divider"></div>
 
             <div className="mb-3 space-y-1">
               {(order.items || []).map((item: any, idx: number) => (
@@ -494,7 +523,7 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
               ))}
             </div>
 
-            <p className="mb-2">--------------------------------</p>
+            <div className="mb-2 struk-divider"></div>
 
             <div className="flex justify-between font-bold text-base mb-4">
               <span>TOTAL</span>
@@ -570,6 +599,7 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -26,3 +26,8 @@ dist-ssr
 # ini tambahan saya
 .dev.vars
 .wrangler/
+
+# data lokal & sensitif
+dump_*.sql
+fix_password.sql
+bridge/bridge.log
