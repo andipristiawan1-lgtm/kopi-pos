@@ -316,6 +316,14 @@ export default function PosDashboard() {
                   >
                     {order.status}
                   </span>
+                  {/* Status bayar — khusus mobile */}
+                  <span
+                    className={`md:hidden text-[10px] font-bold px-2 py-0.5 rounded ${
+                      order.is_paid ? "bg-green-100 text-green-700" : "bg-rose-100 text-rose-700"
+                    }`}
+                  >
+                    {order.is_paid ? "✓ Lunas" : "Belum Bayar"}
+                  </span>
                 </div>
                 <p className="text-[11px] text-gray-500 hidden md:block">
                   {new Date(order.created_at * 1000).toLocaleString("id-ID", {
