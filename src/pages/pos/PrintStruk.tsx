@@ -356,18 +356,18 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
             margin: 4px 0 !important;
           }
           ${paper === "58" ? `
-          /* ---- Densitas 58mm: pitch 5.3mm -> ~4mm, lebar 23 -> ~32 char ---- */
+          /* ---- Densitas 58mm: pitch rapat ~3.4mm, lebar ~32 char ---- */
           #struk-preview { padding: 0 !important; }
           #struk-preview .font-mono { font-size: 10px !important; line-height: 1.15 !important; }
-          #struk-preview .font-mono .text-lg { font-size: 13px !important; line-height: 1.15 !important; }
+          #struk-preview .font-mono .text-lg { font-size: 13px !important; line-height: 1.1 !important; }
           #struk-preview .font-mono .text-base { font-size: 12px !important; line-height: 1.15 !important; }
-          #struk-preview .font-mono .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 2px !important; }
-          #struk-preview .font-mono .mb-2 { margin-bottom: 3px !important; }
-          #struk-preview .font-mono .mb-3 { margin-bottom: 4px !important; }
-          #struk-preview .font-mono .mb-4 { margin-bottom: 6px !important; }
-          #struk-preview .font-mono .mt-2 { margin-top: 3px !important; }
-          #struk-preview .font-mono .mt-4 { margin-top: 6px !important; }
-          #struk-preview .font-mono .pt-2 { padding-top: 3px !important; }
+          #struk-preview .font-mono .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 1px !important; }
+          #struk-preview .font-mono .mb-2 { margin-bottom: 2px !important; }
+          #struk-preview .font-mono .mb-3 { margin-bottom: 3px !important; }
+          #struk-preview .font-mono .mb-4 { margin-bottom: 4px !important; }
+          #struk-preview .font-mono .mt-2 { margin-top: 2px !important; }
+          #struk-preview .font-mono .mt-4 { margin-top: 4px !important; }
+          #struk-preview .font-mono .pt-2 { padding-top: 2px !important; }
           ` : ""}
           #struk-preview * {
             visibility: visible !important;
