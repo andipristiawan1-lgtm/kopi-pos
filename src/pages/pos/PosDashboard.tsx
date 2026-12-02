@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import PrintStruk from "./PrintStruk";
 import AddOrderModal from "./AddOrderModal";
 import NewOrderModal from "./NewOrderModal";
@@ -34,6 +34,9 @@ export default function PosDashboard() {
   const [addMenuOrderId, setAddMenuOrderId] = useState<number | null>(null);
   const [detailOrder, setDetailOrder] = useState<Order | null>(null);
   const [isNewOrderOpen, setIsNewOrderOpen] = useState(false);
+  // --- Modal pembayaran: order yang sedang dibayar + digit uang diterima ---
+  const [payOrder, setPayOrder] = useState<Order | null>(null);
+  const [cashInput, setCashInput] = useState("");
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
   const [storeProfile, setStoreProfile] = useState<{ name: string; address: string; phone: string } | null>(null);
 
@@ -106,8 +109,38 @@ export default function PosDashboard() {
   };
 
   const markAsPaid = async (id: number) => {
-    await fetch(API(`/api/orders/${id}/pay`), { method: "PATCH" });
+    const res = await fetch(API(`/api/orders/${id}/pay`), { method: "PATCH" });
+    if (!res.ok) {
+      setToast({ message: "Gagal menyimpan pembayaran.", type: "error" });
+      return false;
+    }
     fetchOrders();
+    return true;
+  };
+
+  // === PEMBAYARAN: uang diterima → kembalian ===
+  // cashInput = string digit mentah ("50000"), di-render sebagai "Rp 50.000"
+  const cashReceived = Number(cashInput || "0");
+  const change =
+    payOrder && cashInput !== "" ? cashReceived - payOrder.total_amount : 0;
+
+  const handleCashInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setCashInput(e.target.value.replace(/\D/g, "").slice(0, 12));
+  };
+
+  const [paySubmitting, setPaySubmitting] = useState(false);
+
+  const confirmPay = async () => {
+    if (!payOrder || paySubmitting) return;
+    if (cashInput === "" || cashReceived < payOrder.total_amount) return;
+    setPaySubmitting(true);
+    const ok = await markAsPaid(payOrder.id);
+    setPaySubmitting(false);
+    if (ok) {
+      setToast({ message: `Lunas — kembalian Rp ${change.toLocaleString("id-ID")}`, type: "success" });
+      setPayOrder(null);
+      setCashInput("");
+    }
   };
 
   if (loading) return <div className="p-10 text-center">Memuat antrean...</div>;
@@ -506,7 +539,7 @@ export default function PosDashboard() {
                 </button>
                 {!detailOrder.is_paid && (
                   <button
-                    onClick={() => { markAsPaid(detailOrder.id); setDetailOrder(null); }}
+                    onClick={() => { setPayOrder(detailOrder); setCashInput(""); setDetailOrder(null); }}
                     className="bg-blue-500 text-white px-3 py-2 rounded text-sm font-bold hover:bg-blue-600 flex-1"
                   >
                     Bayar
@@ -544,6 +577,122 @@ export default function PosDashboard() {
                 className="w-full py-2 rounded text-sm font-bold text-gray-500 hover:text-gray-700"
               >
                 Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ---------- MODAL PEMBAYARAN ---------- */}
+      {payOrder && (
+        <div
+          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          onClick={() => !paySubmitting && setPayOrder(null)}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="bg-coffee-700 text-white px-5 py-4 flex justify-between items-center">
+              <div>
+                <p className="text-[11px] uppercase tracking-wider opacity-70">Pembayaran</p>
+                <span className="font-mono font-bold text-lg">{payOrder.order_number}</span>
+              </div>
+              <span className="text-xs font-bold px-2 py-1 rounded-full bg-white/15 uppercase">
+                {payOrder.payment_method}
+              </span>
+            </div>
+
+            <div className="p-5 space-y-4">
+              {/* Total tagihan */}
+              <div className="flex justify-between items-baseline">
+                <span className="text-sm text-gray-500">Total Tagihan</span>
+                <span className="text-2xl font-bold text-coffee-900">
+                  Rp {payOrder.total_amount.toLocaleString("id-ID")}
+                </span>
+              </div>
+
+              {/* Input uang diterima */}
+              <div>
+                <label className="text-xs font-bold text-gray-400 uppercase tracking-wide block mb-1.5">
+                  Uang Diterima
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoFocus
+                  value={cashInput === "" ? "" : `Rp ${Number(cashInput).toLocaleString("id-ID")}`}
+                  onChange={handleCashInput}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && cashInput !== "" && cashReceived >= payOrder.total_amount) {
+                      confirmPay();
+                    }
+                  }}
+                  placeholder="Ketik nominal…"
+                  className="w-full text-right text-2xl font-bold text-coffee-900 border-2 border-coffee-200 rounded-xl px-4 py-3 focus:outline-none focus:border-coffee-500"
+                />
+                {/* Tombol cepat pecahan uang */}
+                <div className="flex flex-wrap gap-2 mt-2.5">
+                  {[payOrder.total_amount, 5000, 10000, 20000, 50000, 100000]
+                    .filter((v, i, arr) => i === 0 || v >= payOrder.total_amount)
+                    .map((v, i) => (
+                      <button
+                        key={`${v}-${i}`}
+                        type="button"
+                        onClick={() => setCashInput(String(v))}
+                        className="text-xs font-bold px-3 py-1.5 rounded-full bg-coffee-50 text-coffee-700 border border-coffee-200 hover:bg-coffee-100 transition"
+                      >
+                        {i === 0 ? "Uang Pas" : v.toLocaleString("id-ID")}
+                      </button>
+                    ))}
+                </div>
+              </div>
+
+              {/* Kembalian */}
+              <div
+                className={`flex justify-between items-center rounded-xl px-4 py-3 border-2 ${
+                  change < 0
+                    ? "bg-red-50 border-red-200"
+                    : "bg-green-50 border-green-200"
+                }`}
+              >
+                <span
+                  className={`text-sm font-bold ${
+                    change < 0 ? "text-red-700" : "text-green-700"
+                  }`}
+                >
+                  {change < 0 ? "Kurang" : "Kembalian"}
+                </span>
+                <span
+                  className={`text-xl font-bold ${
+                    change < 0 ? "text-red-700" : "text-green-700"
+                  }`}
+                >
+                  {change < 0
+                    ? `Rp ${Math.abs(change).toLocaleString("id-ID")}`
+                    : `Rp ${change.toLocaleString("id-ID")}`}
+                </span>
+              </div>
+            </div>
+
+            {/* Aksi */}
+            <div className="px-5 pb-5 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setPayOrder(null)}
+                disabled={paySubmitting}
+                className="flex-1 py-3 rounded-xl text-sm font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={confirmPay}
+                disabled={paySubmitting || cashInput === "" || change < 0}
+                className="flex-1 py-3 rounded-xl text-sm font-bold bg-coffee-700 text-white hover:bg-coffee-900 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {paySubmitting ? "Menyimpan…" : "Konfirmasi Lunas"}
               </button>
             </div>
           </div>
