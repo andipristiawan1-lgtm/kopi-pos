@@ -307,7 +307,10 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
         @media print {
           body > *:not(#print-portal) { display: none !important; }
           body { margin: 0 !important; background: #fff !important; }
-          html, body { width: ${paper}mm !important; overflow: hidden !important; }
+          /* width:auto — width terkunci 58mm lebih LEBAR dari page box
+             driver thermal (58mm form, area cetak ~48mm) → Chrome
+             shrink-to-fit → huruf mengecil + tepi kanan terpotong. */
+          html, body { width: auto !important; overflow: hidden !important; }
           #print-portal, .print-root, #struk-preview { box-sizing: border-box !important; }
           #print-portal {
             position: static !important;
@@ -338,16 +341,18 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
             border-radius: 0 !important;
             background: #fff !important;
           }
-          /* Pengunci lebar konten struk: teks kanan (harga) tidak terpotong.
-             margin-left negatif 1pt — teks kiri merapat ke tepi kertas. */
+          /* Lebar konten 100% box murni — TANPA margin negatif.
+             margin-left -1pt lama mendorong teks ke zona tak-tercetak
+             head thermal → tepi kiri terpotong. Inset sekarang lewat
+             padding #struk-preview (var --struk-inset). */
           #struk-preview .font-mono > div,
           #struk-preview .font-mono p {
             width: 100% !important;
             max-width: 100% !important;
             box-sizing: border-box !important;
-            margin-left: -1pt !important;
+            margin-left: 0 !important;
             padding-left: 0 !important;
-            padding-right: 2mm !important;
+            padding-right: 0 !important;
           }
           /* Garis pemisah putus-putus: otomatis pas selebar kertas,
              tanpa hardcode karakter "-" yang bisa kepanjangan. */
@@ -356,11 +361,16 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
             margin: 4px 0 !important;
           }
           ${paper === "58" ? `
-          /* ---- Densitas 58mm: pitch rapat ~3.4mm, lebar ~32 char ---- */
-          #struk-preview { padding: 0 !important; }
-          #struk-preview .font-mono { font-size: 10px !important; line-height: 1.15 !important; }
-          #struk-preview .font-mono .text-lg { font-size: 13px !important; line-height: 1.1 !important; }
-          #struk-preview .font-mono .text-base { font-size: 12px !important; line-height: 1.15 !important; }
+          /* ---- 58mm: anti-clip + densitas ----
+             --struk-inset: jarak aman dari tepi kertas ke konten.
+             Head 58mm punya zona tak-tercetak ~3-5mm tiap sisi;
+             @page margin 2mm + inset ini jaga teks di zona aman.
+             Masih terpotong → naikkan 4mm; ruang kelewat lebar → 2mm. */
+          #print-portal { --struk-inset: 3mm; }
+          #struk-preview { padding: 0 var(--struk-inset) !important; }
+          #struk-preview .font-mono { font-size: 11px !important; line-height: 1.2 !important; }
+          #struk-preview .font-mono .text-lg { font-size: 14px !important; line-height: 1.15 !important; }
+          #struk-preview .font-mono .text-base { font-size: 13px !important; line-height: 1.2 !important; }
           #struk-preview .font-mono .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 1px !important; }
           #struk-preview .font-mono .mb-2 { margin-bottom: 2px !important; }
           #struk-preview .font-mono .mb-3 { margin-bottom: 3px !important; }
