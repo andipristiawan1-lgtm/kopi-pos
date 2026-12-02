@@ -372,9 +372,11 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
           }
           ${paper === "58" ? `
           /* ---- 58mm: inset khusus + densitas ----
-             Zona buta head 58mm lebih lebar dari 80mm → inset 4mm.
-             Masih terpotong → naikkan 5mm; gutur putih terlalu lebar → 3mm. */
-          #print-portal { --struk-inset: 4mm; }
+             Klip 2-3pt huruf per sisi pada inset 4mm → page box 58mm
+             dipetakan driver ke area cetak ~50mm; box overflow ~4mm per
+             sisi, teks harus ditarik lebih dalam. Inset 6mm aman.
+             Masih terpotong → 7mm; gutur kelewat lebar → 5mm. */
+          #print-portal { --struk-inset: 6mm; }
           #struk-preview .font-mono { font-size: 11px !important; line-height: 1.2 !important; }
           #struk-preview .font-mono .text-lg { font-size: 14px !important; line-height: 1.15 !important; }
           #struk-preview .font-mono .text-base { font-size: 13px !important; line-height: 1.2 !important; }
