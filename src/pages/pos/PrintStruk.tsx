@@ -377,6 +377,9 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
              sisi, teks harus ditarik lebih dalam. Inset 6mm aman.
              Masih terpotong → 7mm; gutur kelewat lebar → 5mm. */
           #print-portal { --struk-inset: 6mm; }
+          /* Asimetris: kiri sudah pas di 6mm, head drift ~1 huruf ke
+             kanan → sisi kanan butuh ekstra 2mm agar glyph terakhir utuh. */
+          #struk-preview { padding: 0 8mm 0 6mm !important; }
           #struk-preview .font-mono { font-size: 11px !important; line-height: 1.2 !important; }
           #struk-preview .font-mono .text-lg { font-size: 14px !important; line-height: 1.15 !important; }
           #struk-preview .font-mono .text-base { font-size: 13px !important; line-height: 1.2 !important; }
