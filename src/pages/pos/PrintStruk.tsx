@@ -303,14 +303,19 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
           #struk-preview; lebih reliable daripada trik visibility karena
           parent dengan overflow/flex tidak mengganggu layout cetak. */}
       <style>{`
-        @page { size: ${paper}mm auto; margin: 2mm; }
+        /* margin @page di-override dialog/driver thermal dan sering
+           tidak diterapkan → konten mepet tepi kertas. Jarak tepi
+           sepenuhnya pindah ke padding #struk-preview (var --struk-inset)
+           yang tidak bisa dioverride siapa pun. */
+        @page { size: ${paper}mm auto; margin: 0; }
         @media print {
           body > *:not(#print-portal) { display: none !important; }
           body { margin: 0 !important; background: #fff !important; }
-          /* width:auto — width terkunci 58mm lebih LEBAR dari page box
-             driver thermal (58mm form, area cetak ~48mm) → Chrome
-             shrink-to-fit → huruf mengecil + tepi kanan terpotong. */
-          html, body { width: auto !important; overflow: hidden !important; }
+          /* Rantai lebar dikunci ${paper}mm di SEMUA level:
+             html → body → .print-root → #struk-preview.
+             Kalau ada level lebih lebar dari page box driver,
+             Chrome diam-diam shrink seluruh layout → huruf mengecil. */
+          html, body { width: ${paper}mm !important; overflow: hidden !important; }
           #print-portal, .print-root, #struk-preview { box-sizing: border-box !important; }
           #print-portal {
             position: static !important;
@@ -323,7 +328,7 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
           .print-root {
             position: static !important;
             display: block !important;
-            width: 100% !important;
+            width: ${paper}mm !important;
             max-width: none !important;
             max-height: none !important;
             box-shadow: none !important;
@@ -333,7 +338,7 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
           .print-root > *:not(#struk-preview) { display: none !important; }
           #struk-preview {
             position: static !important;
-            width: 100% !important;
+            width: ${paper}mm !important;
             max-height: none !important;
             overflow: visible !important;
             box-shadow: none !important;
@@ -341,6 +346,11 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
             border-radius: 0 !important;
             background: #fff !important;
           }
+          /* Inset aman tepi kertas — SATU-SATUNYA penjaga tepi.
+             Zona buta head thermal ~3-5mm per sisi. Ini padding CSS,
+             dialog print & driver tidak bisa menimpanya. */
+          #print-portal { --struk-inset: 3mm; }
+          #struk-preview { padding: 0 var(--struk-inset) !important; }
           /* Lebar konten 100% box murni — TANPA margin negatif.
              margin-left -1pt lama mendorong teks ke zona tak-tercetak
              head thermal → tepi kiri terpotong. Inset sekarang lewat
@@ -361,13 +371,10 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
             margin: 4px 0 !important;
           }
           ${paper === "58" ? `
-          /* ---- 58mm: anti-clip + densitas ----
-             --struk-inset: jarak aman dari tepi kertas ke konten.
-             Head 58mm punya zona tak-tercetak ~3-5mm tiap sisi;
-             @page margin 2mm + inset ini jaga teks di zona aman.
-             Masih terpotong → naikkan 4mm; ruang kelewat lebar → 2mm. */
-          #print-portal { --struk-inset: 3mm; }
-          #struk-preview { padding: 0 var(--struk-inset) !important; }
+          /* ---- 58mm: inset khusus + densitas ----
+             Zona buta head 58mm lebih lebar dari 80mm → inset 4mm.
+             Masih terpotong → naikkan 5mm; gutur putih terlalu lebar → 3mm. */
+          #print-portal { --struk-inset: 4mm; }
           #struk-preview .font-mono { font-size: 11px !important; line-height: 1.2 !important; }
           #struk-preview .font-mono .text-lg { font-size: 14px !important; line-height: 1.15 !important; }
           #struk-preview .font-mono .text-base { font-size: 13px !important; line-height: 1.2 !important; }
