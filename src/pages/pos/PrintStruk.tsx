@@ -358,9 +358,9 @@ export default function PrintStruk({ order, store, onClose }: PrintStrukProps) {
           ${paper === "58" ? `
           /* ---- Densitas 58mm: pitch 5.3mm -> ~4mm, lebar 23 -> ~32 char ---- */
           #struk-preview { padding: 0 !important; }
-          #struk-preview .font-mono { font-size: 10px !important; line-height: 1.3 !important; }
-          #struk-preview .font-mono .text-lg { font-size: 13px !important; line-height: 1.25 !important; }
-          #struk-preview .font-mono .text-base { font-size: 12px !important; line-height: 1.3 !important; }
+          #struk-preview .font-mono { font-size: 10px !important; line-height: 1.15 !important; }
+          #struk-preview .font-mono .text-lg { font-size: 13px !important; line-height: 1.15 !important; }
+          #struk-preview .font-mono .text-base { font-size: 12px !important; line-height: 1.15 !important; }
           #struk-preview .font-mono .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 2px !important; }
           #struk-preview .font-mono .mb-2 { margin-bottom: 3px !important; }
           #struk-preview .font-mono .mb-3 { margin-bottom: 4px !important; }
