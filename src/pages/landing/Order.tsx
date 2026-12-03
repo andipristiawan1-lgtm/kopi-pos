@@ -70,6 +70,18 @@ export default function Order() {
   };
   const removeFromCart = (id: number) =>
     setCart((prev) => prev.filter((i) => i.id !== id));
+  const changeQuantity = (id: number, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((item) =>
+          item.id === id
+            ? { ...item, quantity: Math.max(0, item.quantity + delta) }
+            : item,
+        )
+        .filter((item) => item.quantity > 0),
+    );
+  };
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const totalAmount = cart.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0,
@@ -220,13 +232,37 @@ export default function Order() {
                   {item.description || "Dibuat dengan bahan pilihan terbaik."}
                 </p>
                 <div className="flex justify-end mt-2">
-                  <button
-                    onClick={() => addToCart(item)}
-                    className="bg-coffee-100 text-coffee-700 w-9 h-9 rounded-full font-bold text-lg hover:bg-coffee-500 hover:text-white transition"
-                    aria-label={`Tambah ${item.name}`}
-                  >
-                    +
-                  </button>
+                  {cart.find((c) => c.id === item.id) ? (
+                    <div className="h-9 w-full flex items-center justify-between rounded-lg bg-coffee-50 border border-coffee-100">
+                      <button
+                        type="button"
+                        onClick={() => changeQuantity(item.id, -1)}
+                        className="w-9 h-full font-bold text-coffee-700 rounded-l-lg"
+                        aria-label={`Kurangi ${item.name}`}
+                      >
+                        −
+                      </button>
+                      <span className="font-bold text-coffee-900 text-sm">
+                        {cart.find((c) => c.id === item.id)?.quantity}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => changeQuantity(item.id, 1)}
+                        className="w-9 h-full font-bold text-coffee-700 rounded-r-lg"
+                        aria-label={`Tambah ${item.name}`}
+                      >
+                        +
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => addToCart(item)}
+                      className="bg-coffee-100 text-coffee-700 w-9 h-9 rounded-full font-bold text-lg hover:bg-coffee-500 hover:text-white transition"
+                      aria-label={`Tambah ${item.name}`}
+                    >
+                      +
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -242,7 +278,10 @@ export default function Order() {
         )}
       </div>
 
-      <div className="bg-white p-6 rounded-xl shadow-lg border border-coffee-100 h-fit md:sticky md:top-24 min-w-0">
+      <div
+        id="keranjang"
+        className="bg-white p-6 rounded-xl shadow-lg border border-coffee-100 h-fit md:sticky md:top-24 min-w-0"
+      >
         <h2 className="text-xl font-bold text-coffee-900 mb-4 border-b pb-2">
           Keranjang
         </h2>
@@ -256,20 +295,46 @@ export default function Order() {
             {cart.map((item) => (
               <div
                 key={item.id}
-                className="flex justify-between items-center text-sm"
+                className="flex justify-between items-center text-sm gap-2"
               >
-                <div>
-                  <p className="font-semibold text-coffee-900">{item.name}</p>
+                <div className="min-w-0">
+                  <p className="font-semibold text-coffee-900 truncate">
+                    {item.name}
+                  </p>
                   <p className="text-gray-500">
                     {item.quantity} x Rp {item.price.toLocaleString("id-ID")}
                   </p>
                 </div>
-                <button
-                  onClick={() => removeFromCart(item.id)}
-                  className="text-red-500 font-bold"
-                >
-                  ×
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="h-8 flex items-center justify-between rounded-lg border border-coffee-200">
+                    <button
+                      type="button"
+                      onClick={() => changeQuantity(item.id, -1)}
+                      className="w-8 h-full font-bold text-coffee-700"
+                      aria-label={`Kurangi ${item.name}`}
+                    >
+                      −
+                    </button>
+                    <span className="font-bold text-coffee-900 w-5 text-center">
+                      {item.quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => changeQuantity(item.id, 1)}
+                      className="w-8 h-full font-bold text-coffee-700"
+                      aria-label={`Tambah ${item.name}`}
+                    >
+                      +
+                    </button>
+                  </div>
+                  <button
+                    onClick={() => removeFromCart(item.id)}
+                    className="text-red-500 font-bold px-1"
+                    aria-label={`Hapus ${item.name}`}
+                  >
+                    ×
+                  </button>
+                </div>
               </div>
             ))}
             <div className="border-t pt-2 flex justify-between font-bold text-coffee-900">
@@ -441,6 +506,32 @@ export default function Order() {
           </button>
         </form>
       </div>
+
+      {/* Floating cart bar — mobile */}
+      {cart.length > 0 && (
+        <button
+          type="button"
+          onClick={() =>
+            document
+              .getElementById("keranjang")
+              ?.scrollIntoView({ behavior: "smooth", block: "center" })
+          }
+          className="md:hidden fixed bottom-4 left-4 right-4 z-40 bg-coffee-900 text-white p-3.5 rounded-xl shadow-2xl flex items-center gap-3 active:scale-[0.98] transition"
+        >
+          <span className="relative">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13a2 2 0 100 4 2 2 0 000-4zm10 0a2 2 0 100 4 2 2 0 000-4z" />
+            </svg>
+            <span className="absolute -top-2 -right-2 bg-coffee-500 text-white text-[10px] font-bold w-4.5 h-4.5 min-w-[18px] min-h-[18px] rounded-full flex items-center justify-center px-1">
+              {cartCount}
+            </span>
+          </span>
+          <span className="flex-1 text-left text-sm font-semibold">
+            {cartCount} item • Rp {totalAmount.toLocaleString("id-ID")}
+          </span>
+          <span className="text-sm font-bold text-coffee-200">Lihat →</span>
+        </button>
+      )}
     </div>
   );
 }

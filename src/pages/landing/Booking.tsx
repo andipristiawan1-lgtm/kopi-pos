@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
-type MenuItem = { id: number; name: string; price: number };
+type MenuItem = { id: number; name: string; price: number; category: string; imageUrl?: string | null };
 type CartItem = MenuItem & { quantity: number };
 
 export default function Booking() {
@@ -10,6 +10,9 @@ export default function Booking() {
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [bookingInfo, setBookingInfo] = useState<any>(null);
+  const [search, setSearch] = useState("");
+  const [activeCategory, setActiveCategory] = useState("Semua");
+  const [fallbackImage, setFallbackImage] = useState("");
 
   const [form, setForm] = useState({
     tableNumber: "",
@@ -42,11 +45,20 @@ export default function Booking() {
     const apiUrlMenu = import.meta.env.DEV
       ? "http://127.0.0.1:8788/api/menu"
       : "/api/menu";
+    const apiUrlSettings = import.meta.env.DEV
+      ? "http://127.0.0.1:8788/api/settings"
+      : "/api/settings";
     fetch(apiUrlMenu)
       .then((res) => res.json())
       .then((data) => {
         if (data.data) setMenu(data.data);
       });
+    fetch(apiUrlSettings)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.data) setFallbackImage(data.data?.menu_fallback_image_url || "");
+      })
+      .catch(() => {});
   }, []);
 
   const addToCart = (item: MenuItem) => {
@@ -63,9 +75,39 @@ export default function Booking() {
   const removeFromCart = (id: number) =>
     setCart((prev) => prev.filter((i) => i.id !== id));
 
+  const changeQuantity = (id: number, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((item) =>
+          item.id === id
+            ? { ...item, quantity: Math.max(0, item.quantity + delta) }
+            : item,
+        )
+        .filter((item) => item.quantity > 0),
+    );
+  };
+
   const totalMenu = cart.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0,
+  );
+
+  // === FILTER + SORT PIPELINE (sama dengan halaman Order) ===
+  const categories = useMemo(
+    () => ["Semua", ...Array.from(new Set(menu.map((item) => item.category)))],
+    [menu],
+  );
+  const q = search.trim().toLowerCase();
+  const visibleMenu = useMemo(
+    () =>
+      menu.filter(
+        (item) =>
+          (activeCategory === "Semua" || item.category === activeCategory) &&
+          (q
+            ? (item.name + " " + (item.category || "")).toLowerCase().includes(q)
+            : true),
+      ),
+    [menu, activeCategory, q],
   );
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -128,29 +170,123 @@ export default function Booking() {
           Anda bisa memesan menu sekarang agar saat datang tidak perlu antre
           pesan lagi.
         </p>
-        <div className="grid grid-cols-1 gap-3 max-h-[500px] overflow-y-auto pr-2">
-          {menu.map((item) => (
-            <div
-              key={item.id}
-              className="bg-white p-3 rounded-xl shadow-sm border border-coffee-100 flex justify-between items-center"
+        {/* Pencarian */}
+        <div className="relative mb-3">
+          <svg
+            className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"
+            />
+          </svg>
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari menu…"
+            className="w-full pl-10 pr-4 py-2.5 border border-coffee-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-coffee-300 bg-white"
+          />
+        </div>
+
+        {/* Kategori */}
+        <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1 mb-4">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setActiveCategory(cat)}
+              className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-sm font-bold capitalize transition-all duration-200 ${
+                activeCategory === cat
+                  ? "bg-coffee-700 text-white shadow-lg ring-2 ring-coffee-300"
+                  : "bg-white text-gray-600 border border-gray-200 hover:border-coffee-500 hover:text-coffee-600"
+              }`}
             >
-              <div>
-                <h3 className="font-bold text-coffee-900 text-sm">
-                  {item.name}
-                </h3>
-                <p className="text-coffee-500 text-xs">
-                  Rp {item.price.toLocaleString("id-ID")}
-                </p>
-              </div>
-              <button
-                onClick={() => addToCart(item)}
-                className="bg-coffee-100 text-coffee-700 w-8 h-8 rounded-full font-bold hover:bg-coffee-500 hover:text-white transition"
-              >
-                +
-              </button>
-            </div>
+              {cat.replace("-", " ")}
+            </button>
           ))}
         </div>
+
+        <div className="grid grid-cols-2 gap-3 max-h-[500px] overflow-y-auto pr-2">
+          {visibleMenu.map((item) => {
+            const cartItem = cart.find((c) => c.id === item.id);
+            return (
+              <div
+                key={item.id}
+                className="bg-white rounded-xl shadow-sm border border-coffee-100 overflow-hidden flex flex-col min-w-0"
+              >
+                <div className="h-24 w-full bg-coffee-50 overflow-hidden relative">
+                  {item.imageUrl || fallbackImage ? (
+                    <img
+                      src={item.imageUrl || fallbackImage}
+                      alt={item.name}
+                      loading="lazy"
+                      className="w-full h-full object-cover hover:scale-105 transition duration-300"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-3xl">🍽️</div>
+                  )}
+                  <span className="absolute bottom-1.5 right-1.5 bg-white/90 backdrop-blur text-coffee-800 text-xs font-bold px-2 py-0.5 rounded-full shadow">
+                    Rp {item.price.toLocaleString("id-ID")}
+                  </span>
+                </div>
+                <div className="p-2.5 flex flex-col min-w-0">
+                  <h3 className="font-bold text-coffee-900 text-sm leading-snug break-words min-w-0">
+                    {item.name}
+                  </h3>
+                  <div className="mt-2">
+                    {cartItem ? (
+                      <div className="h-8 flex items-center justify-between rounded-lg bg-coffee-50 border border-coffee-100">
+                        <button
+                          type="button"
+                          onClick={() => changeQuantity(item.id, -1)}
+                          className="w-8 h-full font-bold text-coffee-700"
+                          aria-label={`Kurangi ${item.name}`}
+                        >
+                          −
+                        </button>
+                        <span className="font-bold text-coffee-900 text-sm">
+                          {cartItem.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => changeQuantity(item.id, 1)}
+                          className="w-8 h-full font-bold text-coffee-700"
+                          aria-label={`Tambah ${item.name}`}
+                        >
+                          +
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => addToCart(item)}
+                        className="w-full h-8 rounded-lg bg-coffee-700 text-white text-xs font-bold active:scale-[0.98] transition"
+                      >
+                        + Tambah
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        {visibleMenu.length === 0 && (
+          <div className="text-center py-8 text-gray-500 text-sm">
+            {menu.length === 0
+              ? "Menu belum tersedia."
+              : "Tidak ada menu yang cocok dengan pencarian/filter."}
+          </div>
+        )}
       </div>
 
       {/* KANAN: FORM BOOKING & KERANJANG */}
