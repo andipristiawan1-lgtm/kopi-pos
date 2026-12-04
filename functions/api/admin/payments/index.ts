@@ -22,22 +22,60 @@ export const onRequestGet: PagesFunction<{ DB: D1Database }> = async (context) =
   try {
     const url = new URL(context.request.url);
     const status = url.searchParams.get("status") || "";
+    const pageParam = parseInt(url.searchParams.get("page") || "1", 10);
+    const limitParam = parseInt(url.searchParams.get("limit") || "20", 10);
+    const page = Number.isFinite(pageParam) && pageParam > 0 ? pageParam : 1;
+    const limit = Number.isFinite(limitParam)
+      ? Math.min(Math.max(limitParam, 1), 100)
+      : 20;
+    const offset = (page - 1) * limit;
 
-    let query = "SELECT * FROM payment_logs";
+    let whereClause = "WHERE 1=1";
     const binds: any[] = [];
 
     if (status) {
-      query += " WHERE status = ?";
+      whereClause += " AND status = ?";
       binds.push(status);
     }
 
-    query += " ORDER BY received_at DESC LIMIT 200";
+    // 1. Hitung total data + ringkasan status (untuk kartu statistik)
+    const summaryResult = await context.env.DB.prepare(
+      `SELECT COUNT(*) as total,
+         SUM(CASE WHEN status = 'matched' THEN 1 ELSE 0 END) as matched,
+         SUM(CASE WHEN status = 'manual' THEN 1 ELSE 0 END) as manual,
+         SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending
+       FROM payment_logs ${whereClause}`,
+    )
+      .bind(...binds)
+      .first<any>();
 
-    let statement = context.env.DB.prepare(query);
-    if (binds.length > 0) statement = statement.bind(...binds);
+    const totalItems = summaryResult?.total || 0;
+    const totalPages = Math.max(1, Math.ceil(totalItems / limit));
 
-    const { results } = await statement.all();
-    return Response.json({ data: results });
+    // 2. Ambil data halaman yang diminta
+    const { results } = await context.env.DB.prepare(
+      `SELECT * FROM payment_logs ${whereClause}
+       ORDER BY received_at DESC
+       LIMIT ? OFFSET ?`,
+    )
+      .bind(...binds, limit, offset)
+      .all();
+
+    return Response.json({
+      data: results,
+      meta: {
+        totalItems,
+        totalPages,
+        currentPage: page,
+        limit,
+      },
+      summary: {
+        total: totalItems,
+        matched: summaryResult?.matched || 0,
+        manual: summaryResult?.manual || 0,
+        pending: summaryResult?.pending || 0,
+      },
+    });
   } catch {
     return Response.json({ error: "Gagal memuat log pembayaran" }, { status: 500 });
   }

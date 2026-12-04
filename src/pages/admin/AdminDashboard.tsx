@@ -10,6 +10,11 @@ type PaymentLog = {
   received_at: number;
 };
 
+type PaymentSummary = {
+  manual: number;
+  pending: number;
+};
+
 const payStatusStyle: Record<string, string> = {
   matched: "bg-green-100 text-green-700",
   manual: "bg-amber-100 text-amber-700",
@@ -27,6 +32,7 @@ const fmtTime = (sec: number) =>
 export default function AdminDashboard() {
   const [stats, setStats] = useState({ totalOrders: 0, totalRevenue: 0 });
   const [payLogs, setPayLogs] = useState<PaymentLog[]>([]);
+  const [paySummary, setPaySummary] = useState<PaymentSummary | null>(null);
 
   const API = (path: string) =>
     import.meta.env.DEV ? `http://127.0.0.1:8788${path}` : path;
@@ -42,11 +48,14 @@ export default function AdminDashboard() {
       .then((res) => res.json())
       .then((data) => {
         if (data.data) setPayLogs(data.data);
+        if (data.summary) setPaySummary(data.summary);
       })
       .catch(() => {});
   }, []);
 
-  const needVerify = payLogs.filter((l) => l.status === "manual" || l.status === "pending").length;
+  const needVerify = paySummary
+    ? paySummary.manual + paySummary.pending
+    : payLogs.filter((l) => l.status === "manual" || l.status === "pending").length;
   const recentLogs = payLogs.slice(0, 5);
 
   return (

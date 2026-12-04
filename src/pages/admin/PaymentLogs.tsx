@@ -16,6 +16,15 @@ type PaymentLog = {
   processed_at: number | null;
 };
 
+type PaymentSummary = {
+  total: number;
+  matched: number;
+  manual: number;
+  pending: number;
+};
+
+const PER_PAGE = 20;
+
 const statusStyle: Record<string, string> = {
   matched: "bg-green-100 text-green-700",
   manual: "bg-amber-100 text-amber-700",
@@ -28,6 +37,10 @@ const statusStyle: Record<string, string> = {
 export default function PaymentLogs() {
   const [logs, setLogs] = useState<PaymentLog[]>([]);
   const [statusFilter, setStatusFilter] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const [summary, setSummary] = useState<PaymentSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [selectedLog, setSelectedLog] = useState<PaymentLog | null>(null);
@@ -40,11 +53,24 @@ export default function PaymentLogs() {
   const fetchLogs = async () => {
     setLoading(true);
     try {
-      const query = statusFilter ? `?status=${encodeURIComponent(statusFilter)}` : "";
-      const res = await fetch(`${apiUrl}${query}`);
+      const params = new URLSearchParams({
+        page: page.toString(),
+        limit: PER_PAGE.toString(),
+      });
+      if (statusFilter) params.set("status", statusFilter);
+
+      const res = await fetch(`${apiUrl}?${params.toString()}`);
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Gagal memuat log");
+
+      const nextTotalPages = data.meta?.totalPages ?? 1;
+      setTotalPages(nextTotalPages);
+      setTotalItems(data.meta?.totalItems ?? 0);
+      if (data.summary) setSummary(data.summary);
       setLogs(Array.isArray(data.data) ? data.data : []);
+
+      // Halaman aktif bisa kosong setelah log diproses — mundurkan ke halaman terakhir
+      if (page > nextTotalPages) setPage(nextTotalPages);
     } catch (err: unknown) {
       setMessage(err instanceof Error ? err.message : "Gagal memuat log pembayaran");
     } finally {
@@ -54,7 +80,7 @@ export default function PaymentLogs() {
 
   useEffect(() => {
     void fetchLogs();
-  }, [statusFilter]);
+  }, [statusFilter, page]);
 
   const processLog = async (action: "match" | "ignore", targetOrderId = "") => {
     setMessage("");
@@ -92,7 +118,10 @@ export default function PaymentLogs() {
         </div>
         <select
           value={statusFilter}
-          onChange={(event) => setStatusFilter(event.target.value)}
+          onChange={(event) => {
+            setStatusFilter(event.target.value);
+            setPage(1);
+          }}
           className="h-11 px-3 border rounded-lg bg-white text-sm"
         >
           <option value="">Semua Status</option>
@@ -114,20 +143,23 @@ export default function PaymentLogs() {
       <div className="grid md:grid-cols-3 gap-4 mb-6">
         <div className="bg-white p-5 rounded-xl border shadow-sm">
           <p className="text-xs text-gray-500">Matched Otomatis</p>
-          <p className="text-2xl font-black text-green-700">{logs.filter((log) => log.status === "matched").length}</p>
+          <p className="text-2xl font-black text-green-700">{summary?.matched ?? 0}</p>
         </div>
         <div className="bg-white p-5 rounded-xl border shadow-sm">
           <p className="text-xs text-gray-500">Perlu Verifikasi</p>
-          <p className="text-2xl font-black text-amber-700">{logs.filter((log) => log.status === "manual").length}</p>
+          <p className="text-2xl font-black text-amber-700">
+            {(summary?.manual ?? 0) + (summary?.pending ?? 0)}
+          </p>
         </div>
         <div className="bg-white p-5 rounded-xl border shadow-sm">
           <p className="text-xs text-gray-500">Pesan Masuk</p>
-          <p className="text-2xl font-black text-coffee-900">{logs.length}</p>
+          <p className="text-2xl font-black text-coffee-900">{summary?.total ?? totalItems}</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border shadow-sm overflow-x-auto">
-        <table className="w-full text-left min-w-[900px]">
+      <div className="bg-white rounded-xl border shadow-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left min-w-[900px]">
           <thead className="bg-coffee-50 border-b">
             <tr>
               <th className="p-4">Waktu</th>
@@ -159,6 +191,32 @@ export default function PaymentLogs() {
             ))}
           </tbody>
         </table>
+        </div>
+
+        {/* Pagination */}
+        <div className="bg-gray-50 p-4 border-t border-coffee-100 flex flex-col sm:flex-row justify-between items-center gap-3">
+          <span className="text-sm text-gray-500">
+            Halaman {page} dari {totalPages || 1} · {totalItems.toLocaleString("id-ID")} log
+          </span>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page === 1 || loading}
+              className="px-3 py-1 border border-gray-300 rounded bg-white text-sm font-medium hover:bg-gray-50 disabled:opacity-50"
+            >
+              Sebelumnya
+            </button>
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={page >= totalPages || loading}
+              className="px-3 py-1 border border-gray-300 rounded bg-white text-sm font-medium hover:bg-gray-50 disabled:opacity-50"
+            >
+              Selanjutnya
+            </button>
+          </div>
+        </div>
       </div>
 
       {selectedLog && (
