@@ -1,1 +1,17 @@
-*.txt.log  
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Wrangler / Cloudflare
+.wrangler/
+
+# SQL dump / file sensitif
+*.sql
+
+# Log debug
+*.txt.log
+build_out.txt
+tsc_out.txt
+
