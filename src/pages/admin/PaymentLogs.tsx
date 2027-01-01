@@ -159,7 +159,7 @@ export default function PaymentLogs() {
 
       <div className="bg-white rounded-xl border shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left min-w-[900px]">
+        <table className="w-full text-left min-w-[900px]">
           <thead className="bg-coffee-50 border-b">
             <tr>
               <th className="p-4">Waktu</th>
